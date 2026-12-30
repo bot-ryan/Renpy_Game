@@ -35,6 +35,9 @@ init python:
         (0.0, "Distant"),
     ]
 
+    # Real bold letters for {b} text
+    config.font_replacement_map["fonts/Andika-Regular.ttf", True, False] = ("fonts/Andika-Bold.ttf", False, False)
+
     def relationship_word(points):
         # Rounded, because 0.1 + 0.2 is not exactly 0.3 to a computer
         points = round(points, 2)
@@ -181,6 +184,9 @@ screen relationships():
 
     tag menu
 
+    key "K_p" action Return()
+    key "K_q" action Return()
+
     use game_menu(_("Relationships")):
 
         # Left page: the player's own student card
@@ -317,6 +323,22 @@ style planner_vscrollbar is default:
 
 style planner_side is default:
     spacing 14
+
+# The Planner button at the top left of the screen during the game
+style planner_button is default:
+    xysize (330, 92)
+    pos (0, 24)
+    left_padding 82
+    background "gui/planner/button.png"
+    hover_background "gui/planner/button_hover.png"
+    activate_sound "audio/sfx/ui_button_click.wav"
+
+style planner_button_text is default:
+    font planner.bold_font
+    size 28
+    color "#ffffff"
+    hover_color planner.navy
+    ypos 18
 
 # Quest list entries
 style planner_list_button is default:

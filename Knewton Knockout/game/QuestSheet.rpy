@@ -120,7 +120,8 @@ default quest_mgr = QuestManager()
 screen quest_log_screen():
     tag menu
 
-    # Q closes the page again, just like Escape
+    # P or Q closes the page again, just like Escape
+    key "K_p" action Return()
     key "K_q" action Return()
     key "shift_K_q" action Return()
 
@@ -269,8 +270,8 @@ screen quest_log_screen():
 #
 # 4. CONTROLS & KEYBINDINGS
 # ------------------------------------------------------------------------------
-# • Toggle Hotkey : Press "Q" or "Shift + Q" during gameplay.
-# • Quick Menu    : Click "Quests (Q)" on the bottom HUD toolbar.
+# • Toggle Hotkey : Press "P" (or "Q") during gameplay.
+# • Planner button: Click "Planner (P)" at the top left of the screen.
 # • Pause Menu    : Access "Quests" from the planner tabs in any menu.
-# • Dismiss       : Press "Q", "Esc", or click "Back to game".
+# • Dismiss       : Press "P", "Q", "Esc", or click "Back to game".
 # ==============================================================================

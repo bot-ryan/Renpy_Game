@@ -10,7 +10,7 @@ init python:
         "nana": {
             "name": "Nana",
             "gender": "Female",
-            "color": "#ff9999",
+            "color": "#d6518c",
             "images": {
                 "default": f"{student_path}/nana/nana_default.png",
             },  
@@ -23,7 +23,7 @@ init python:
         "jake": {
             "name": "Shakey",
             "gender": "Male",
-            "color": "#9999ff",
+            "color": "#6f74dd",
             "images": {
                 "default": f"{student_path}/jake/jake_default.png",
             },  

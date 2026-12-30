@@ -135,25 +135,32 @@ style window:
     yalign gui.textbox_yalign
     ysize gui.textbox_height
 
-    background Image("gui/textbox.png", xalign=0.5, yalign=1.0)
+    background Image("gui/planner/dialogue.png", xalign=0.5, yalign=1.0)
 
 style namebox:
     xpos gui.name_xpos
     xanchor gui.name_xalign
     xsize gui.namebox_width
     ypos gui.name_ypos
-    ysize gui.namebox_height
+    ysize 62
 
-    background Frame("gui/namebox.png", gui.namebox_borders, tile=gui.namebox_tile, xalign=gui.name_xalign)
-    padding gui.namebox_borders.padding
+    background Frame("gui/planner/nametab.png", 20, 20, 20, 2)
+    padding (28, 0)
 
 style say_label:
     properties gui.text_properties("name", accent=True)
+    font planner.bold_font
+    size 36
+    color "#ffffff"
     xalign gui.name_xalign
     yalign 0.5
 
 style say_dialogue:
     properties gui.text_properties("dialogue")
+    font planner.print_font
+    size 32
+    line_spacing -8
+    color planner.ink
 
     xpos gui.dialogue_xpos
     xsize gui.dialogue_width
@@ -190,10 +197,16 @@ style input_prompt is default
 style input_prompt:
     xalign gui.dialogue_text_xalign
     properties gui.text_properties("input_prompt")
+    font planner.print_font
+    size 32
+    color planner.ink
 
 style input:
     xalign gui.dialogue_text_xalign
     xmaximum gui.dialogue_width
+    font planner.hand_font
+    size 44
+    color planner.blue
 
 
 ## Choice screen ###############################################################
@@ -221,13 +234,23 @@ style choice_vbox:
     ypos 405
     yanchor 0.5
 
-    spacing gui.choice_spacing
+    spacing 16
 
 style choice_button is default:
-    properties gui.button_properties("choice_button")
+    xsize 1100
+    yminimum 88
+    padding (60, 12, 40, 20)
+    background Frame("gui/planner/choice.png", 40, 30, 30, 36)
+    hover_background Frame("gui/planner/choice_hover.png", 40, 30, 30, 36)
 
 style choice_button_text is default:
-    properties gui.text_properties("choice_button")
+    font planner.print_font
+    size 32
+    line_spacing -8
+    color planner.ink
+    insensitive_color "#5a6c8080"
+    align (0.5, 0.5)
+    textalign 0.5
 
 
 ## Quick Menu screen ###########################################################
@@ -240,20 +263,35 @@ screen quick_menu():
     ## Ensure this appears on top of other screens.
     zorder 100
 
+    # P opens the planner. Q still works too.
+    # (turned off while the player is typing, so both can be used in names)
+    if not renpy.get_screen("input"):
+        key "K_p" action ShowMenu("quest_log_screen")
+        key "K_q" action ShowMenu("quest_log_screen")
+
     if quick_menu:
 
-        hbox:
-            style_prefix "quick"
+        # The big button at the top left of the screen
+        button:
+            style "planner_button"
+            action ShowMenu("quest_log_screen")
+            text _("Planner (P)") style "planner_button_text"
+
+        # The small buttons along the bottom of the dialogue box
+        frame:
             style "quick_menu"
 
-            textbutton _("Back") action Rollback()
-            textbutton _("History") action ShowMenu('history')
-            textbutton _("Skip") action Skip() alternate Skip(fast=True, confirm=True)
-            textbutton _("Auto") action Preference("auto-forward", "toggle")
-            textbutton _("Save") action ShowMenu('save')
-            textbutton _("Q.Save") action QuickSave()
-            textbutton _("Q.Load") action QuickLoad()
-            textbutton _("Prefs") action ShowMenu('preferences')
+            hbox:
+                style_prefix "quick"
+
+                textbutton _("Back") action Rollback()
+                textbutton _("History") action ShowMenu('history')
+                textbutton _("Skip") action Skip() alternate Skip(fast=True, confirm=True)
+                textbutton _("Auto") action Preference("auto-forward", "toggle")
+                textbutton _("Save") action ShowMenu('save')
+                textbutton _("Q.Save") action QuickSave()
+                textbutton _("Q.Load") action QuickLoad()
+                textbutton _("Prefs") action ShowMenu('preferences')
 
 
 ## This code ensures that the quick_menu screen is displayed in-game, whenever
@@ -263,19 +301,27 @@ init python:
 
 default quick_menu = True
 
-style quick_menu is hbox
+style quick_menu is default
 style quick_button is default
 style quick_button_text is button_text
 
 style quick_menu:
     xalign 0.5
     yalign 1.0
+    background Frame("gui/planner/strip.png", 16, 16, 16, 2)
+    padding (14, 2)
 
 style quick_button:
-    properties gui.button_properties("quick_button")
+    padding (14, 7, 14, 5)
+    hover_background Solid("#f6c44599")
 
 style quick_button_text:
-    properties gui.text_properties("quick_button")
+    font planner.bold_font
+    size 21
+    color planner.grey
+    hover_color planner.navy
+    selected_color planner.blue
+    insensitive_color "#5a6c8066"
 
 
 ################################################################################
@@ -659,8 +705,8 @@ style skip_triangle is skip_text
 
 style skip_frame:
     ypos gui.skip_ypos
-    background Frame("gui/skip.png", gui.skip_frame_borders, tile=gui.frame_tile)
-    padding gui.skip_frame_borders.padding
+    background Transform(Frame("gui/planner/tab.png", 4, 20, 20, 20), matrixcolor=TintMatrix(planner.paper))
+    padding (32, 8, 30, 8)
 
 style skip_text:
     size gui.notify_text_size
@@ -703,8 +749,8 @@ style notify_text is gui_text
 style notify_frame:
     ypos gui.notify_ypos
 
-    background Frame("gui/notify.png", gui.notify_frame_borders, tile=gui.frame_tile)
-    padding gui.notify_frame_borders.padding
+    background Transform(Frame("gui/planner/tab.png", 4, 20, 20, 20), matrixcolor=TintMatrix(planner.paper))
+    padding (32, 8, 30, 8)
 
 style notify_text:
     properties gui.text_properties("notify")
@@ -925,44 +971,6 @@ define bubble.expand_area = {
 ################################################################################
 ## Mobile Variants
 ################################################################################
-
-## Since a mouse may not be present, we replace the quick menu with a version
-## that uses fewer and bigger buttons that are easier to touch.
-
-
-screen quick_menu():
-
-    ## Ensure this appears on top of other screens.
-    zorder 100
-
-    # 1. Desktop Hotkeys
-    # (turned off while the player is typing, so "q" can be used in names)
-    if not renpy.get_screen("input"):
-        key "K_q" action ShowMenu("quest_log_screen")
-
-    if quick_menu:
-
-        hbox:
-            style_prefix "quick"
-            style "quick_menu"
-
-            textbutton _("Back") action Rollback()
-            textbutton _("History") action ShowMenu('history')
-            textbutton _("Skip") action Skip() alternate Skip(fast=True, confirm=True)
-            textbutton _("Auto") action Preference("auto-forward", "toggle")
-            
-            # 2. Desktop Quest Button
-            textbutton _("Quests (Q)") action ShowMenu("quest_log_screen")
-
-            textbutton _("Save") action ShowMenu('save')
-            textbutton _("Q.Save") action QuickSave()
-            textbutton _("Q.Load") action QuickLoad()
-            textbutton _("Prefs") action ShowMenu('preferences')
-
-
-style window:
-    variant "small"
-    background "gui/phone/textbox.png"
 
 style nvl_window:
     variant "small"
