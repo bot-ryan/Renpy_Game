@@ -43,7 +43,9 @@ init python:
                 "default": f"{student_path}/aiko/aiko_default.png",
             },
             "random_dialogues": [
-                "I'm Aikokokokoko"
+                "I'm Aikokokokoko",
+                ""
+                
             ]
         },
 
