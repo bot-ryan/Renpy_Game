@@ -284,66 +284,8 @@ style quick_button_text:
 
 ## Navigation screen ###########################################################
 ##
-## This screen is included in the main and game menus, and provides navigation
-## to other menus, and to start the game.
-
-screen navigation():
-
-    vbox:
-        style_prefix "navigation"
-
-        xpos gui.navigation_xpos
-        yalign 0.5
-
-        spacing gui.navigation_spacing
-
-        if main_menu:
-
-            textbutton _("Start") action Start()
-
-        else:
-
-            textbutton _("History") action ShowMenu("history")
-
-            textbutton _("Save") action ShowMenu("save")
-
-            textbutton _("Quests") action ShowMenu("quest_log_screen")
-
-        textbutton _("Load") action ShowMenu("load")
-
-        textbutton _("Preferences") action ShowMenu("preferences")
-
-        if _in_replay:
-
-            textbutton _("End Replay") action EndReplay(confirm=True)
-
-        elif not main_menu:
-
-            textbutton _("Main Menu") action MainMenu()
-
-        textbutton _("About") action ShowMenu("about")
-
-        if renpy.variant("pc") or (renpy.variant("web") and not renpy.variant("mobile")):
-
-            ## Help isn't necessary or relevant to mobile devices.
-            textbutton _("Help") action ShowMenu("help")
-
-        if renpy.variant("pc"):
-
-            ## The quit button is banned on iOS and unnecessary on Android and
-            ## Web.
-            textbutton _("Quit") action Quit(confirm=not main_menu)
-
-
-style navigation_button is gui_button
-style navigation_button_text is gui_button_text
-
-style navigation_button:
-    size_group "navigation"
-    properties gui.button_properties("navigation_button")
-
-style navigation_button_text:
-    properties gui.text_properties("navigation_button")
+## The navigation and game_menu screens (the planner and its tabs) are in
+## planner_ui.rpy.
 
 
 ## Main Menu screen ############################################################
@@ -358,224 +300,42 @@ screen main_menu():
     tag menu
 
     add gui.main_menu_background
+    add "gui/planner/cover.png"
 
-    ## This empty frame darkens the main menu.
-    frame:
-        style "main_menu_frame"
+    ## The label on the front of the planner.
+    text "[config.name!t]" style "main_menu_title" pos (248, 166) xmaximum 340
+    text _("First day of school") style "planner_hand" pos (248, 362) color planner.grey
 
-    ## The use statement includes another screen inside this one. The actual
-    ## contents of the main menu are in the navigation screen.
-    use navigation
+    vbox:
+        style_prefix "main_menu"
+        pos (214, 500)
+        spacing 22
 
-    if gui.show_name:
+        textbutton _("Start") action Start()
+        textbutton _("Load") action ShowMenu("load")
+        textbutton _("Preferences") action ShowMenu("preferences")
 
-        vbox:
-            style "main_menu_vbox"
-
-            text "[config.name!t]":
-                style "main_menu_title"
-
-            text "[config.version]":
-                style "main_menu_version"
-
-
-style main_menu_frame is empty
-style main_menu_vbox is vbox
-style main_menu_text is gui_text
-style main_menu_title is main_menu_text
-style main_menu_version is main_menu_text
-
-style main_menu_frame:
-    xsize 420
-    yfill True
-
-    background "gui/overlay/main_menu.png"
-
-style main_menu_vbox:
-    xalign 1.0
-    xoffset -30
-    xmaximum 1200
-    yalign 1.0
-    yoffset -30
-
-style main_menu_text:
-    properties gui.text_properties("main_menu", accent=True)
-
-style main_menu_title:
-    properties gui.text_properties("title")
-
-style main_menu_version:
-    properties gui.text_properties("version")
+        ## The quit button is banned on iOS and unnecessary on Android and Web.
+        if renpy.variant("pc"):
+            textbutton _("Quit") action Quit(confirm=False)
 
 
-## Game Menu screen ############################################################
-##
-## This lays out the basic common structure of a game menu screen. It's called
-## with the screen title, and displays the background, title, and navigation.
-##
-## The scroll parameter can be None, or one of "viewport" or "vpgrid".
-## This screen is intended to be used with one or more children, which are
-## transcluded (placed) inside it.
+style main_menu_title is planner_title:
+    size 62
+    line_spacing -22
 
-screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
+style main_menu_button is default:
+    xsize 470
+    hover_xsize 540
+    ysize 96
+    left_padding 34
+    background Transform(Frame("gui/planner/tab.png", 4, 20, 20, 20), matrixcolor=TintMatrix(planner.paper))
+    hover_background Transform(Frame("gui/planner/tab.png", 4, 20, 20, 20), matrixcolor=TintMatrix(planner.yellow))
+    activate_sound "audio/sfx/ui_button_click.wav"
 
-    style_prefix "game_menu"
-
-    if main_menu:
-        add gui.main_menu_background
-    else:
-        add gui.game_menu_background
-
-    frame:
-        style "game_menu_outer_frame"
-
-        hbox:
-
-            ## Reserve space for the navigation section.
-            frame:
-                style "game_menu_navigation_frame"
-
-            frame:
-                style "game_menu_content_frame"
-
-                if scroll == "viewport":
-
-                    viewport:
-                        yinitial yinitial
-                        scrollbars "vertical"
-                        mousewheel True
-                        draggable True
-                        pagekeys True
-
-                        side_yfill True
-
-                        vbox:
-                            spacing spacing
-
-                            transclude
-
-                elif scroll == "vpgrid":
-
-                    vpgrid:
-                        cols 1
-                        yinitial yinitial
-
-                        scrollbars "vertical"
-                        mousewheel True
-                        draggable True
-                        pagekeys True
-
-                        side_yfill True
-
-                        spacing spacing
-
-                        transclude
-
-                else:
-
-                    transclude
-
-    use navigation
-
-    textbutton _("Return"):
-        style "return_button"
-
-        action Return()
-
-    label title
-
-    if main_menu:
-        key "game_menu" action ShowMenu("main_menu")
-
-
-style game_menu_outer_frame is empty
-style game_menu_navigation_frame is empty
-style game_menu_content_frame is empty
-style game_menu_viewport is gui_viewport
-style game_menu_side is gui_side
-style game_menu_scrollbar is gui_vscrollbar
-
-style game_menu_label is gui_label
-style game_menu_label_text is gui_label_text
-
-style return_button is navigation_button
-style return_button_text is navigation_button_text
-
-style game_menu_outer_frame:
-    bottom_padding 45
-    top_padding 180
-
-    background "gui/overlay/game_menu.png"
-
-style game_menu_navigation_frame:
-    xsize 420
-    yfill True
-
-style game_menu_content_frame:
-    left_margin 60
-    right_margin 30
-    top_margin 15
-
-style game_menu_viewport:
-    xsize 1380
-
-style game_menu_vscrollbar:
-    unscrollable gui.unscrollable
-
-style game_menu_side:
-    spacing 15
-
-style game_menu_label:
-    xpos 75
-    ysize 180
-
-style game_menu_label_text:
-    size 75
-    color gui.accent_color
+style main_menu_button_text is planner_title:
+    size 38
     yalign 0.5
-
-style return_button:
-    xpos gui.navigation_xpos
-    yalign 1.0
-    yoffset -45
-
-
-## About screen ################################################################
-##
-## This screen gives credit and copyright information about the game and Ren'Py.
-##
-## There's nothing special about this screen, and hence it also serves as an
-## example of how to make a custom screen.
-
-screen about():
-
-    tag menu
-
-    ## This use statement includes the game_menu screen inside this one. The
-    ## vbox child is then included inside the viewport inside the game_menu
-    ## screen.
-    use game_menu(_("About"), scroll="viewport"):
-
-        style_prefix "about"
-
-        vbox:
-
-            label "[config.name!t]"
-            text _("Version [config.version!t]\n")
-
-            ## gui.about is usually set in options.rpy.
-            if gui.about:
-                text "[gui.about!t]\n"
-
-            text _("Made with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]")
-
-
-style about_label is gui_label
-style about_label_text is gui_label_text
-style about_text is gui_text
-
-style about_label_text:
-    size gui.label_text_size
 
 
 ## Load and Save screens #######################################################
@@ -607,122 +367,78 @@ screen file_slots(title):
 
     use game_menu(title):
 
-        fixed:
+        ## The page name, which can be edited by clicking on it.
+        button:
+            style "planner_page_button"
+            pos (1522, 98)
+            xanchor 1.0
+            key_events True
+            action page_name_value.Toggle()
 
-            ## This ensures the input will get the enter event before any of the
-            ## buttons do.
-            order_reverse True
+            input:
+                style "planner_text"
+                value page_name_value
 
-            ## The page name, which can be edited by clicking on a button.
-            button:
-                style "page_label"
+        ## Three slots on each page of the planner.
+        for column, xpos in enumerate((148, 913)):
 
-                key_events True
-                xalign 0.5
-                action page_name_value.Toggle()
+            vbox:
+                pos (xpos, 184)
+                xsize 609
 
-                input:
-                    style "page_label_text"
-                    value page_name_value
+                for row in range(3):
 
-            ## The grid of file slots.
-            grid gui.file_slot_cols gui.file_slot_rows:
-                style_prefix "slot"
-
-                xalign 0.5
-                yalign 0.5
-
-                spacing gui.slot_spacing
-
-                for i in range(gui.file_slot_cols * gui.file_slot_rows):
-
-                    $ slot = i + 1
+                    $ slot = column * 3 + row + 1
 
                     button:
+                        style "planner_slot"
                         action FileAction(slot)
 
-                        has vbox
+                        hbox:
+                            yalign 0.5
+                            spacing 20
 
-                        add FileScreenshot(slot) xalign 0.5
+                            if FileLoadable(slot):
+                                frame:
+                                    style "planner_photo"
+                                    add FileScreenshot(slot) xysize (294, 166) fit "cover"
+                            else:
+                                add "gui/planner/empty.png" yalign 0.5
 
-                        text FileTime(slot, format=_("{#file_time}%A, %B %d %Y, %H:%M"), empty=_("empty slot")):
-                            style "slot_time_text"
-
-                        text FileSaveName(slot):
-                            style "slot_name_text"
+                            vbox:
+                                yalign 0.5
+                                if FileLoadable(slot):
+                                    text _("Slot [slot]") style "planner_text" font planner.bold_font
+                                    text FileTime(slot, format=_("{#file_time}%a %d %b\n%H:%M")) style "planner_hand" size 32
+                                    text FileSaveName(slot) style "planner_small"
+                                else:
+                                    text _("Empty slot") style "planner_hand" color planner.grey
 
                         key "save_delete" action FileDelete(slot)
 
-            ## Buttons to access other pages.
-            vbox:
-                style_prefix "page"
+                    add Solid(planner.rule) xysize (609, 2)
 
-                xalign 0.5
-                yalign 1.0
+        ## Buttons to access other pages.
+        hbox:
+            style_prefix "planner_page"
+            pos (1522, 926)
+            xanchor 1.0
 
-                hbox:
-                    xalign 0.5
+            textbutton _("<") action FilePagePrevious()
+            key "save_page_prev" action FilePagePrevious()
 
-                    spacing gui.page_spacing
+            if config.has_autosave:
+                textbutton _("{#auto_page}A") action FilePage("auto")
 
-                    textbutton _("<") action FilePagePrevious()
-                    key "save_page_prev" action FilePagePrevious()
+            if config.has_quicksave:
+                textbutton _("{#quick_page}Q") action FilePage("quick")
 
-                    if config.has_autosave:
-                        textbutton _("{#auto_page}A") action FilePage("auto")
+            ## range(1, 10) gives the numbers from 1 to 9.
+            for page in range(1, 10):
+                textbutton "[page]" action FilePage(page)
 
-                    if config.has_quicksave:
-                        textbutton _("{#quick_page}Q") action FilePage("quick")
-
-                    ## range(1, 10) gives the numbers from 1 to 9.
-                    for page in range(1, 10):
-                        textbutton "[page]" action FilePage(page)
-
-                    textbutton _(">") action FilePageNext()
-                    key "save_page_next" action FilePageNext()
-
-                if config.has_sync:
-                    if CurrentScreenName() == "save":
-                        textbutton _("Upload Sync"):
-                            action UploadSync()
-                            xalign 0.5
-                    else:
-                        textbutton _("Download Sync"):
-                            action DownloadSync()
-                            xalign 0.5
-
-
-style page_label is gui_label
-style page_label_text is gui_label_text
-style page_button is gui_button
-style page_button_text is gui_button_text
-
-style slot_button is gui_button
-style slot_button_text is gui_button_text
-style slot_time_text is slot_button_text
-style slot_name_text is slot_button_text
-
-style page_label:
-    xpadding 75
-    ypadding 5
-    xalign 0.5
-
-style page_label_text:
-    textalign 0.5
-    layout "subtitle"
-    hover_color gui.hover_color
-
-style page_button:
-    properties gui.button_properties("page_button")
-
-style page_button_text:
-    properties gui.text_properties("page_button")
-
-style slot_button:
-    properties gui.button_properties("slot_button")
-
-style slot_button_text:
-    properties gui.text_properties("slot_button")
+            textbutton _(">") action FilePageNext()
+            key "save_page_next" action FilePageNext()
 
 
 ## Preferences screen ##########################################################
@@ -736,152 +452,59 @@ screen preferences():
 
     tag menu
 
-    use game_menu(_("Preferences"), scroll="viewport"):
+    use game_menu(_("Preferences")):
 
+        ## Left page: tick boxes
         vbox:
+            style_prefix "planner_pref"
+            pos (148, 180)
+            xsize 613
 
-            hbox:
-                box_wrap True
+            if renpy.variant("pc") or renpy.variant("web"):
+                label _("Display")
+                textbutton _("Window") action Preference("display", "window")
+                textbutton _("Fullscreen") action Preference("display", "fullscreen")
 
-                if renpy.variant("pc") or renpy.variant("web"):
+            label _("Skip")
+            textbutton _("Unseen Text") action Preference("skip", "toggle")
+            textbutton _("After Choices") action Preference("after choices", "toggle")
+            textbutton _("Transitions") action InvertSelected(Preference("transitions", "toggle"))
 
-                    vbox:
-                        style_prefix "radio"
-                        label _("Display")
-                        textbutton _("Window") action Preference("display", "window")
-                        textbutton _("Fullscreen") action Preference("display", "fullscreen")
+        ## The credit that used to be on the About page.
+        text _("Version [config.version!t]. Made with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\nThis program contains free software under a number of licenses, including the GNU Lesser General Public License. {a=https://www.renpy.org/doc/html/license.html}See the full list{/a}."):
+            style "planner_small"
+            size 20
+            pos (148, 990)
+            yanchor 1.0
+            xmaximum 600
 
-                vbox:
-                    style_prefix "check"
-                    label _("Skip")
-                    textbutton _("Unseen Text") action Preference("skip", "toggle")
-                    textbutton _("After Choices") action Preference("after choices", "toggle")
-                    textbutton _("Transitions") action InvertSelected(Preference("transitions", "toggle"))
+        ## Right page: sliders
+        vbox:
+            style_prefix "planner_pref"
+            pos (913, 180)
+            xsize 609
 
-                ## Additional vboxes of type "radio_pref" or "check_pref" can be
-                ## added here, to add additional creator-defined preferences.
+            label _("Text Speed")
+            bar value Preference("text speed")
 
-            null height (4 * gui.pref_spacing)
+            label _("Auto-Forward Time")
+            bar value Preference("auto-forward time")
 
-            hbox:
-                style_prefix "slider"
-                box_wrap True
+            if config.has_music:
+                label _("Music Volume")
+                bar value Preference("music volume")
 
-                vbox:
+            if config.has_sound:
+                label _("Sound Volume")
+                bar value Preference("sound volume")
 
-                    label _("Text Speed")
+            if config.has_voice:
+                label _("Voice Volume")
+                bar value Preference("voice volume")
 
-                    bar value Preference("text speed")
-
-                    label _("Auto-Forward Time")
-
-                    bar value Preference("auto-forward time")
-
-                vbox:
-
-                    if config.has_music:
-                        label _("Music Volume")
-
-                        hbox:
-                            bar value Preference("music volume")
-
-                    if config.has_sound:
-
-                        label _("Sound Volume")
-
-                        hbox:
-                            bar value Preference("sound volume")
-
-                            if config.sample_sound:
-                                textbutton _("Test") action Play("sound", config.sample_sound)
-
-
-                    if config.has_voice:
-                        label _("Voice Volume")
-
-                        hbox:
-                            bar value Preference("voice volume")
-
-                            if config.sample_voice:
-                                textbutton _("Test") action Play("voice", config.sample_voice)
-
-                    if config.has_music or config.has_sound or config.has_voice:
-                        null height gui.pref_spacing
-
-                        textbutton _("Mute All"):
-                            action Preference("all mute", "toggle")
-                            style "mute_all_button"
-
-
-style pref_label is gui_label
-style pref_label_text is gui_label_text
-style pref_vbox is vbox
-
-style radio_label is pref_label
-style radio_label_text is pref_label_text
-style radio_button is gui_button
-style radio_button_text is gui_button_text
-style radio_vbox is pref_vbox
-
-style check_label is pref_label
-style check_label_text is pref_label_text
-style check_button is gui_button
-style check_button_text is gui_button_text
-style check_vbox is pref_vbox
-
-style slider_label is pref_label
-style slider_label_text is pref_label_text
-style slider_slider is gui_slider
-style slider_button is gui_button
-style slider_button_text is gui_button_text
-style slider_pref_vbox is pref_vbox
-
-style mute_all_button is check_button
-style mute_all_button_text is check_button_text
-
-style pref_label:
-    top_margin gui.pref_spacing
-    bottom_margin 3
-
-style pref_label_text:
-    yalign 1.0
-
-style pref_vbox:
-    xsize 338
-
-style radio_vbox:
-    spacing gui.pref_button_spacing
-
-style radio_button:
-    properties gui.button_properties("radio_button")
-    foreground "gui/button/radio_[prefix_]foreground.png"
-
-style radio_button_text:
-    properties gui.text_properties("radio_button")
-
-style check_vbox:
-    spacing gui.pref_button_spacing
-
-style check_button:
-    properties gui.button_properties("check_button")
-    foreground "gui/button/check_[prefix_]foreground.png"
-
-style check_button_text:
-    properties gui.text_properties("check_button")
-
-style slider_slider:
-    xsize 525
-
-style slider_button:
-    properties gui.button_properties("slider_button")
-    yalign 0.5
-    left_margin 15
-
-style slider_button_text:
-    properties gui.text_properties("slider_button")
-
-style slider_vbox:
-    xsize 675
+            if config.has_music or config.has_sound or config.has_voice:
+                null height 24
+                textbutton _("Mute All") action Preference("all mute", "toggle")
 
 
 ## History screen ##############################################################
@@ -899,240 +522,44 @@ screen history():
     ## Avoid predicting this screen, as it can be very large.
     predict False
 
-    use game_menu(_("History"), scroll=("vpgrid" if gui.history_height else "viewport"), yinitial=1.0, spacing=gui.history_spacing):
+    use game_menu(_("History")):
 
-        style_prefix "history"
+        text _("Everything said so far. Scroll up to read back."):
+            style "planner_hand"
+            pos (148, 190)
+            xmaximum 600
 
-        for h in _history_list:
+        fixed:
+            style "planner_right"
 
-            window:
+            viewport:
+                style_prefix "planner"
+                scrollbars "vertical"
+                mousewheel True
+                draggable True
+                pagekeys True
+                yinitial 1.0
 
-                ## This lays things out properly if history_height is None.
-                has fixed:
-                    yfit True
+                vbox:
+                    spacing 24
+                    xsize 580
 
-                if h.who:
+                    for h in _history_list:
 
-                    label h.who:
-                        style "history_name"
-                        substitute False
+                        vbox:
+                            if h.who:
+                                text h.who style "planner_text" font planner.bold_font color planner.blue substitute False
 
-                        ## Take the color of the who text from the Character, if
-                        ## set.
-                        if "color" in h.who_args:
-                            text_color h.who_args["color"]
+                            $ what = renpy.filter_text_tags(h.what, allow=gui.history_allow_tags)
+                            text what style "planner_text" size 26 substitute False
 
-                $ what = renpy.filter_text_tags(h.what, allow=gui.history_allow_tags)
-                text what:
-                    substitute False
-
-        if not _history_list:
-            label _("The dialogue history is empty.")
+                    if not _history_list:
+                        text _("Nothing has been said yet.") style "planner_text"
 
 
 ## This determines what tags are allowed to be displayed on the history screen.
 
 define gui.history_allow_tags = { "alt", "noalt", "rt", "rb", "art" }
-
-
-style history_window is empty
-
-style history_name is gui_label
-style history_name_text is gui_label_text
-style history_text is gui_text
-
-style history_label is gui_label
-style history_label_text is gui_label_text
-
-style history_window:
-    xfill True
-    ysize gui.history_height
-
-style history_name:
-    xpos gui.history_name_xpos
-    xanchor gui.history_name_xalign
-    ypos gui.history_name_ypos
-    xsize gui.history_name_width
-
-style history_name_text:
-    min_width gui.history_name_width
-    textalign gui.history_name_xalign
-
-style history_text:
-    xpos gui.history_text_xpos
-    ypos gui.history_text_ypos
-    xanchor gui.history_text_xalign
-    xsize gui.history_text_width
-    min_width gui.history_text_width
-    textalign gui.history_text_xalign
-    layout ("subtitle" if gui.history_text_xalign else "tex")
-
-style history_label:
-    xfill True
-
-style history_label_text:
-    xalign 0.5
-
-
-## Help screen #################################################################
-##
-## A screen that gives information about key and mouse bindings. It uses other
-## screens (keyboard_help, mouse_help, and gamepad_help) to display the actual
-## help.
-
-screen help():
-
-    tag menu
-
-    default device = "keyboard"
-
-    use game_menu(_("Help"), scroll="viewport"):
-
-        style_prefix "help"
-
-        vbox:
-            spacing 23
-
-            hbox:
-
-                textbutton _("Keyboard") action SetScreenVariable("device", "keyboard")
-                textbutton _("Mouse") action SetScreenVariable("device", "mouse")
-
-                if GamepadExists():
-                    textbutton _("Gamepad") action SetScreenVariable("device", "gamepad")
-
-            if device == "keyboard":
-                use keyboard_help
-            elif device == "mouse":
-                use mouse_help
-            elif device == "gamepad":
-                use gamepad_help
-
-
-screen keyboard_help():
-
-    hbox:
-        label _("Enter")
-        text _("Advances dialogue and activates the interface.")
-
-    hbox:
-        label _("Space")
-        text _("Advances dialogue without selecting choices.")
-
-    hbox:
-        label _("Arrow Keys")
-        text _("Navigate the interface.")
-
-    hbox:
-        label _("Escape")
-        text _("Accesses the game menu.")
-
-    hbox:
-        label _("Ctrl")
-        text _("Skips dialogue while held down.")
-
-    hbox:
-        label _("Tab")
-        text _("Toggles dialogue skipping.")
-
-    hbox:
-        label _("Page Up")
-        text _("Rolls back to earlier dialogue.")
-
-    hbox:
-        label _("Page Down")
-        text _("Rolls forward to later dialogue.")
-
-    hbox:
-        label "H"
-        text _("Hides the user interface.")
-
-    hbox:
-        label "S"
-        text _("Takes a screenshot.")
-
-    hbox:
-        label "V"
-        text _("Toggles assistive {a=https://www.renpy.org/l/voicing}self-voicing{/a}.")
-
-    hbox:
-        label "Shift+A"
-        text _("Opens the accessibility menu.")
-
-
-screen mouse_help():
-
-    hbox:
-        label _("Left Click")
-        text _("Advances dialogue and activates the interface.")
-
-    hbox:
-        label _("Middle Click")
-        text _("Hides the user interface.")
-
-    hbox:
-        label _("Right Click")
-        text _("Accesses the game menu.")
-
-    hbox:
-        label _("Mouse Wheel Up")
-        text _("Rolls back to earlier dialogue.")
-
-    hbox:
-        label _("Mouse Wheel Down")
-        text _("Rolls forward to later dialogue.")
-
-
-screen gamepad_help():
-
-    hbox:
-        label _("Right Trigger\nA/Bottom Button")
-        text _("Advances dialogue and activates the interface.")
-
-    hbox:
-        label _("Left Trigger\nLeft Shoulder")
-        text _("Rolls back to earlier dialogue.")
-
-    hbox:
-        label _("Right Shoulder")
-        text _("Rolls forward to later dialogue.")
-
-    hbox:
-        label _("D-Pad, Sticks")
-        text _("Navigate the interface.")
-
-    hbox:
-        label _("Start, Guide, B/Right Button")
-        text _("Accesses the game menu.")
-
-    hbox:
-        label _("Y/Top Button")
-        text _("Hides the user interface.")
-
-    textbutton _("Calibrate") action GamepadCalibrate()
-
-
-style help_button is gui_button
-style help_button_text is gui_button_text
-style help_label is gui_label
-style help_label_text is gui_label_text
-style help_text is gui_text
-
-style help_button:
-    properties gui.button_properties("help_button")
-    xmargin 12
-
-style help_button_text:
-    properties gui.text_properties("help_button")
-
-style help_label:
-    xsize 375
-    right_padding 30
-
-style help_label_text:
-    size gui.text_size
-    xalign 1.0
-    textalign 1.0
 
 
 
@@ -1155,24 +582,27 @@ screen confirm(message, yes_action, no_action):
 
     zorder 200
 
-    style_prefix "confirm"
-
-    add "gui/overlay/confirm.png"
+    add Solid("#173a6399")
 
     frame:
+        background Frame("gui/planner/card.png", 40, 40)
+        padding (90, 80)
+        align (0.5, 0.5)
 
         vbox:
-            xalign .5
-            yalign .5
             spacing 45
 
-            label _(message):
-                style "confirm_prompt"
+            text _(message):
+                style "planner_text"
+                size 32
+                textalign 0.5
                 xalign 0.5
+                xmaximum 1100
 
             hbox:
+                style_prefix "planner_confirm"
                 xalign 0.5
-                spacing 150
+                spacing 60
 
                 textbutton _("Yes") action yes_action
                 textbutton _("No") action no_action
@@ -1181,27 +611,8 @@ screen confirm(message, yes_action, no_action):
     key "game_menu" action no_action
 
 
-style confirm_frame is gui_frame
-style confirm_prompt is gui_prompt
-style confirm_prompt_text is gui_prompt_text
+## sfx_config.rpy sets a click sound on this style.
 style confirm_button is gui_medium_button
-style confirm_button_text is gui_medium_button_text
-
-style confirm_frame:
-    background Frame([ "gui/confirm_frame.png", "gui/frame.png"], gui.confirm_frame_borders, tile=gui.frame_tile)
-    padding gui.confirm_frame_borders.padding
-    xalign .5
-    yalign .5
-
-style confirm_prompt_text:
-    textalign 0.5
-    layout "subtitle"
-
-style confirm_button:
-    properties gui.button_properties("confirm_button")
-
-style confirm_button_text:
-    properties gui.text_properties("confirm_button")
 
 
 ## Skip indicator screen #######################################################
@@ -1515,10 +926,6 @@ define bubble.expand_area = {
 ## Mobile Variants
 ################################################################################
 
-style pref_vbox:
-    variant "medium"
-    xsize 675
-
 ## Since a mouse may not be present, we replace the quick menu with a version
 ## that uses fewer and bigger buttons that are easier to touch.
 
@@ -1531,7 +938,7 @@ screen quick_menu():
     # 1. Desktop Hotkeys
     # (turned off while the player is typing, so "q" can be used in names)
     if not renpy.get_screen("input"):
-        key "K_q" action ToggleScreen("quest_log_screen")
+        key "K_q" action ShowMenu("quest_log_screen")
 
     if quick_menu:
 
@@ -1545,7 +952,7 @@ screen quick_menu():
             textbutton _("Auto") action Preference("auto-forward", "toggle")
             
             # 2. Desktop Quest Button
-            textbutton _("Quests (Q)") action ToggleScreen("quest_log_screen")
+            textbutton _("Quests (Q)") action ShowMenu("quest_log_screen")
 
             textbutton _("Save") action ShowMenu('save')
             textbutton _("Q.Save") action QuickSave()
@@ -1557,41 +964,9 @@ style window:
     variant "small"
     background "gui/phone/textbox.png"
 
-style radio_button:
-    variant "small"
-    foreground "gui/phone/button/radio_[prefix_]foreground.png"
-
-style check_button:
-    variant "small"
-    foreground "gui/phone/button/check_[prefix_]foreground.png"
-
 style nvl_window:
     variant "small"
     background "gui/phone/nvl.png"
-
-style main_menu_frame:
-    variant "small"
-    background "gui/phone/overlay/main_menu.png"
-
-style game_menu_outer_frame:
-    variant "small"
-    background "gui/phone/overlay/game_menu.png"
-
-style game_menu_navigation_frame:
-    variant "small"
-    xsize 510
-
-style game_menu_content_frame:
-    variant "small"
-    top_margin 0
-
-style game_menu_viewport:
-    variant "small"
-    xsize 1305
-
-style pref_vbox:
-    variant "small"
-    xsize 600
 
 style bar:
     variant "small"
@@ -1629,10 +1004,3 @@ style vslider:
     base_bar Frame("gui/phone/slider/vertical_[prefix_]bar.png", gui.vslider_borders, tile=gui.slider_tile)
     thumb "gui/phone/slider/vertical_[prefix_]thumb.png"
 
-style slider_vbox:
-    variant "small"
-    xsize None
-
-style slider_slider:
-    variant "small"
-    xsize 900

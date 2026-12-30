@@ -113,147 +113,97 @@ default quest_mgr = QuestManager()
 
 
 # =========================================================
-# 2. TWO-PANEL QUEST LOG SCREEN
+# 2. QUESTS PAGE OF THE PLANNER
 # =========================================================
+# The planner itself (tabs, fonts, colours) is in planner_ui.rpy.
+
 screen quest_log_screen():
     tag menu
-    modal True
 
-    # Hotkey & Escape toggles
-    key "K_q" action If(_menu, Return(), Hide("quest_log_screen"))
-    key "shift_K_q" action If(_menu, Return(), Hide("quest_log_screen"))
-    key "game_menu" action If(_menu, Return(), Hide("quest_log_screen"))
+    # Q closes the page again, just like Escape
+    key "K_q" action Return()
+    key "shift_K_q" action Return()
 
-    # Default selected quest ID variable
+    # The quest the player clicked on
     default selected_quest_id = None
-    
-    # Grab active/completed quests
+
     $ active_quests = quest_mgr.get_by_status("ACTIVE")
     $ completed_quests = quest_mgr.get_by_status("COMPLETED")
 
-    # If no quest is selected, select the first active quest by default
-    python:
-        if selected_quest_id is None and active_quests:
-            selected_quest_id = active_quests[0].id
+    # Until the player clicks one, show the first active (or finished) quest
+    $ shown = quest_mgr.quests.get(selected_quest_id) or next(iter(active_quests + completed_quests), None)
 
-    # Background Dimmer
-    add Solid("#000000cc")
+    use game_menu(_("Quests")):
 
-    # Main Window Frame
-    frame:
-        align (0.5, 0.5)
-        xsize 1100
-        ysize 650
-        background Frame(Solid("#111827"), 12, 12)
-        padding (25, 25)
+        # Left page: the list of quests
+        fixed:
+            style "planner_left"
 
-        vbox:
-            spacing 15
+            viewport:
+                style_prefix "planner"
+                mousewheel True
+                draggable True
 
-            # Header & Close Button
-            hbox:
-                xfill True
-                text "QUEST JOURNAL" size 26 bold True color "#f59e0b" yalign 0.5
-                textbutton "✕ Close" action If(_menu, Return(), Hide("quest_log_screen")) align (1.0, 0.5)
+                vbox:
+                    xsize 600
 
-            # Two-Panel Layout Divider
-            hbox:
-                spacing 25
-                xfill True
-                ysize 540
+                    for heading, quests, nothing in (
+                        (_("To do"), active_quests, _("Nothing to do right now")),
+                        (_("Finished"), completed_quests, _("Nothing finished yet")),
+                    ):
+                        text heading style "planner_small"
+                        null height 8
 
-                # -------------------------------------------------
-                # LEFT PANEL: Quest Selector List
-                # -------------------------------------------------
-                frame:
-                    xsize 380
-                    ysize 540
-                    background Frame(Solid("#1f2937"), 8, 8)
-                    padding (15, 15)
+                        if not quests:
+                            text nothing style "planner_hand" color planner.grey xoffset 20
 
-                    viewport:
-                        scrollbars "vertical"
-                        mousewheel True
-                        draggable True
+                        for q in quests:
+                            button:
+                                style "planner_list_button"
+                                action SetScreenVariable("selected_quest_id", q.id)
+                                selected (q is shown)
+                                text q.title style "planner_list_button_text"
+                            add Solid(planner.rule) xysize (600, 2)
 
-                        vbox:
-                            spacing 12
-                            xfill True
+                        null height 34
 
-                            # --- Active Quests Section ---
-                            text "ACTIVE QUESTS" size 14 bold True color "#9ca3af"
-                            
-                            if not active_quests:
-                                text "No active quests." size 14 italic True color "#6b7280"
-                            else:
-                                for q in active_quests:
-                                    textbutton f"• {q.title}":
-                                        action SetScreenVariable("selected_quest_id", q.id)
-                                        text_size 16
-                                        text_color ("#f59e0b" if selected_quest_id == q.id else "#ffffff")
+        # Right page: the chosen quest
+        if shown:
+            fixed:
+                style "planner_right"
 
-                            null height 15
+                viewport:
+                    mousewheel True
+                    draggable True
 
-                            # --- Completed Quests Section ---
-                            text "COMPLETED" size 14 bold True color "#9ca3af"
-                            
-                            if not completed_quests:
-                                text "None completed yet." size 14 italic True color "#6b7280"
-                            else:
-                                for q in completed_quests:
-                                    textbutton f"✓ {q.title}":
-                                        action SetScreenVariable("selected_quest_id", q.id)
-                                        text_size 16
-                                        text_color ("#10b981" if selected_quest_id == q.id else "#9ca3af")
+                    vbox:
+                        xsize 600
 
-                # -------------------------------------------------
-                # RIGHT PANEL: Quest Details View
-                # -------------------------------------------------
-                frame:
-                    xsize 645
-                    ysize 540
-                    background Frame(Solid("#1f2937"), 8, 8)
-                    padding (25, 20)
+                        text shown.category style "planner_small"
+                        text shown.title style "planner_heading"
+                        null height 14
+                        text shown.desc style "planner_text"
+                        null height 24
 
-                    if selected_quest_id and selected_quest_id in quest_mgr.quests:
-                        $ cur_q = quest_mgr.quests[selected_quest_id]
+                        for idx, step_text in enumerate(shown.steps):
+                            $ step_done = shown.status == "COMPLETED" or shown.is_step_completed(idx)
 
-                        vbox:
-                            spacing 12
-                            xfill True
+                            hbox:
+                                yminimum 72
+                                spacing 16
+                                add ("gui/planner/box_done.png" if step_done else "gui/planner/box.png") yalign 0.5
+                                text step_text:
+                                    style "planner_hand"
+                                    yalign 0.5
+                                    xmaximum 540
+                                    color (planner.grey if step_done else planner.ink)
+                                    strikethrough step_done
+                            add Solid(planner.rule) xysize (600, 2)
 
-                            # Category & Title
-                            text cur_q.category.upper() size 12 bold True color "#f59e0b"
-                            text cur_q.title size 24 bold True color "#ffffff"
-
-                            # Description
-                            text cur_q.desc size 15 color "#d1d5db"
-
-                            null height 10
-                            text "OBJECTIVES" size 14 bold True color "#9ca3af"
-
-                            # Objectives Step Checklist
-                            vbox:
-                                spacing 8
-                                for idx, step_text in enumerate(cur_q.steps):
-                                    hbox:
-                                        spacing 10
-                                        # Check if this specific step index was finished
-                                        if cur_q.status == "COMPLETED" or cur_q.is_step_completed(idx):
-                                            text "[[✓]" size 16 bold True color "#10b981"
-                                            text step_text size 15 color "#9ca3af" strikethrough True
-                                        # All uncompleted / remaining steps
-                                        else:
-                                            text "[[ ]" size 16 color "#6b7280"
-                                            text step_text size 15 color "#d1d5db"
-
-                            null height 15
-                            if cur_q.reward_text != "None":
-                                text "REWARD" size 14 bold True color "#9ca3af"
-                                text cur_q.reward_text size 14 italic True color "#10b981"
-
-                    else:
-                        text "Select a quest from the list to view details." align (0.5, 0.5) size 16 color "#6b7280"
+                        if shown.reward_text != "None":
+                            null height 34
+                            text _("Reward") style "planner_small"
+                            text shown.reward_text style "planner_hand"
 
 
 # ==============================================================================
@@ -321,6 +271,6 @@ screen quest_log_screen():
 # ------------------------------------------------------------------------------
 # • Toggle Hotkey : Press "Q" or "Shift + Q" during gameplay.
 # • Quick Menu    : Click "Quests (Q)" on the bottom HUD toolbar.
-# • Pause Menu    : Access "Quests" directly from the ESC pause navigation menu.
-# • Dismiss       : Press "Q", "Esc", or click "✕ Close" in the Journal window.
+# • Pause Menu    : Access "Quests" from the planner tabs in any menu.
+# • Dismiss       : Press "Q", "Esc", or click "Back to game".
 # ==============================================================================

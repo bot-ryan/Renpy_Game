@@ -1,8 +1,8 @@
 # STORES ALL VARIABLES USED IN THE GAME
 
 #General friendship points (from 0.1 to 1.0)
-default Allenna_friendship = 0.5
-default Celeste_friendship = 0.5
+default Allenna_friendship = 0.2
+default Celeste_friendship = 0.2
 
 # Prologue 
 default player_gender = "M"
