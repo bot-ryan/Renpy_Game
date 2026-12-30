@@ -78,9 +78,9 @@ label ch2_toKnewton:
     show sibling happy at ch2_sibling with dissolve
 
     if likes_sports:
-        sibling "Try not to challenge the whole school to a match before lunch, okay?"
+        sibling "I bet you were thinking of a way to make this walk into a sports challenge, weren't you?"
     elif likes_games:
-        sibling "And no, you can't restart from a checkpoint if today goes badly. I checked."
+        sibling "I bet you were thinking of a way to make this walk into a game, weren't you?"
     elif likes_science:
         sibling "I bet you've already calculated how many steps are left. Don't tell me."
     elif likes_art:
