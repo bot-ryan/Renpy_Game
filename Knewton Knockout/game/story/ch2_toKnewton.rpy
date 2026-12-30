@@ -8,7 +8,7 @@ default took_hint = False          # True if the player accepted the hint at the
 # Where the sibling stands during the walk
 transform ch2_sibling:
     xalign 0.5
-    yalign 0.1
+    yalign 0.0
 
 label ch2_toKnewton:
 
@@ -24,21 +24,21 @@ label ch2_toKnewton:
 
     show sibling happy at ch2_sibling with dissolve
 
-    sibling "Birthday and first day of school, all at once. How are you feeling?"
+    sibling "Birthday and first day of school, all at once. What are you looking forward to the most?"
 
     menu ch2_feeling:
-        "Honestly? A little nervous.":
+        "Walking to school with you.":
             $ Sibling_friendship += 0.1
-            $ notify_event("[sibling_name()] is glad you were honest.", icon="images/ui/icons/relationship_positive.png")
-            sibling "That's okay! Everyone's nervous on their first day. They're just good at hiding it."
-            sibling "If it gets too much, come find me. I mean it."
+            $ notify_event("[sibling_name()] will remember that.", icon="images/ui/icons/relationship_positive.png")
+            sibling "Aww! Okay, who are you, and what did you do with my sibling?"
+            sibling "I like it too, you know. Don't tell anyone I said that."
 
-        "I'm ready for anything!":
+        "Everything! I'm ready for anything!":
             show sibling surprised
             sibling "Whoa, okay! Save some of that energy for class!"
             show sibling happy
 
-        "I'm just here for the birthday cake.":
+        "The birthday cake, obviously.":
             $ Sibling_friendship += 0.1
             $ notify_event("[sibling_name()] laughed at your joke.", icon="images/ui/icons/relationship_positive.png")
             sibling "Hahaha! Survive today first, then we'll talk about cake."
