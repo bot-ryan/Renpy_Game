@@ -2,11 +2,10 @@
 
 label ch1_intro:
 
-    stop music fadeout 2.0
-    play music "a_good_day.ogg" fadein 2.0
+    play music "a_good_day.ogg" fadeout 2.0 fadein 2.0
     scene mc_bedroom_morning
-    show sibling cake:
-        yalign 0.1
+    show sibling happy:
+        yalign 0.0
         xalign 0.5
     
     with Fade(1.0, 1.0, 1.0)
@@ -45,7 +44,7 @@ label ch1_intro:
             # 1. Grab current active name for the text box default
             $ current_name = just_player_name()
             # Restrict maximum input length to 12 characters
-            $ new_name = renpy.input("What is your real name?", default=current_name, length=12).strip()
+            $ new_name = renpy.input("What is your real name?", default=current_name, length=12, exclude="[]{}").strip()
 
             # 2. Fallback if the user leaves the text box blank
             if not new_name:
@@ -59,8 +58,8 @@ label ch1_intro:
 
             show sibling happy with dissolve
             sibling "Got it! Let's try that again!"
-            show sibling cake:
-                yalign 0.1
+            show sibling happy:
+                yalign 0.0
                 xalign 0.5
             sibling "Happy birthday, {b}[player_name()]{/b}!"
 
@@ -77,8 +76,8 @@ label ch1_intro:
             show sibling surprised with dissolve
             sibling "Oh, my mistake! So you're {b}[player_name()]{/b}, and I'm {b}[sibling_name()]{/b}!"
 
-            show sibling cake:
-                yalign 0.1
+            show sibling happy:
+                yalign 0.0
                 xalign 0.5
             
             # 3. Loop back to re-confirm or allow further tweaks

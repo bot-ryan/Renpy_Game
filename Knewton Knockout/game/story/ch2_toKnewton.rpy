@@ -1,30 +1,63 @@
 # game/story/ch2_toKnewton.rpy
 
+# Remembered for later chapters
+default Sibling_friendship = 0.5   # from 0.1 to 1.0, same as the others in variables.rpy
+default knows_route = False        # True if the player got the T-junction question right
+default took_hint = False          # True if the player accepted the hint at the gate
+
+# Where the sibling stands during the walk
+transform ch2_sibling:
+    xalign 0.5
+    yalign 0.1
+
 label ch2_toKnewton:
 
-    stop music fadeout 2.0
-    play music "chill_music01.ogg" fadein 2.0
+    play music "chill_music01.ogg" fadeout 2.0 fadein 2.0
     scene neighborhood 1 day
     with Fade(1.0, 2.0, 1.0)
     
     pause 1.0
 
-    "Today seems like a normal day. The sun is up yet the air is still and calm."
-    "Knewton Academy is just a few minutes away, so [player_name()] and [sibling_name()] would just walk there..."
-    "unless it rains! In which case, their parents would drive them to school instead."
-    "The route to Knewton Academy is pretty straightforward. First, they would walk across the neighborhood..."
+    "The sun is up, yet the air is still and calm. It would feel like any other day, if it wasn't [player_name()]'s birthday {i}and{/i} first day at Knewton Academy."
+    "Knewton Academy is just a few minutes away, so [player_name()] and [sibling_name()] are walking there."
+    "If it rained, their parents would drive them instead. Luckily, there isn't a cloud worth worrying about."
+
+    show sibling happy at ch2_sibling with dissolve
+
+    sibling "Birthday and first day of school, all at once. How are you feeling?"
+
+    menu ch2_feeling:
+        "Honestly? A little nervous.":
+            $ Sibling_friendship += 0.1
+            $ notify_event("[sibling_name()] is glad you were honest.", icon="images/ui/icons/relationship_positive.png")
+            sibling "That's okay! Everyone's nervous on their first day. They're just good at hiding it."
+            sibling "If it gets too much, come find me. I mean it."
+
+        "I'm ready for anything!":
+            show sibling surprised
+            sibling "Whoa, okay! Save some of that energy for class!"
+            show sibling happy
+
+        "I'm just here for the birthday cake.":
+            $ Sibling_friendship += 0.1
+            $ notify_event("[sibling_name()] laughed at your joke.", icon="images/ui/icons/relationship_positive.png")
+            sibling "Hahaha! Survive today first, then we'll talk about cake."
+
+    sibling "Now pay attention to the way we're going. You'll need to know it by heart!"
+
+    "The route to Knewton Academy is pretty straightforward. First, they walk across the neighborhood..."
 
     scene neighborhood 2 day with dissolve
 
-    "make a turn to the left... as that's the only turn they could make."
+    "then they make a turn to the {b}left{/b}, as that's the only turn they can make."
 
     scene neighborhood 3 day with dissolve
 
-    "After a few minutes, they would reach a T-junction. Here, they would have to make a {b}right{/b} turn."
+    "After a few minutes, they reach a T-junction. Here, they have to make a {b}right{/b} turn."
 
     scene playground 3 day with dissolve
 
-    "Then, they would pass by the playground. [player_name()] would play football with [p.his] friends here, every single day!"
+    "Then, they pass by the playground. [player_name()] plays football with [p.his] friends here, every single day!"
     if likes_sports:
         "Since [player_name()] is naturally athletic, [p.he] would always be the top player in the neighborhood."
         "[p.His] stamina and agility would allow [p.him] to make the most impressive moves on the field."
@@ -40,27 +73,80 @@ label ch2_toKnewton:
         "Fortunately, [p.his] friends found it hilarious."
     else:
         "[player_name()] is neither good nor bad at sports."
-        "So naturally, [p.he] would blend in with his friends, but [p.he] never stood out amongst them either."
+        "So naturally, [p.he] would blend in with [p.his] friends, but [p.he] never stood out amongst them either."
+
+    show sibling happy at ch2_sibling with dissolve
+
+    if likes_sports:
+        sibling "Try not to challenge the whole school to a match before lunch, okay?"
+    elif likes_games:
+        sibling "And no, you can't restart from a checkpoint if today goes badly. I checked."
+    elif likes_science:
+        sibling "I bet you've already calculated how many steps are left. Don't tell me."
+    elif likes_art:
+        sibling "You're staring at the trees again, aren't you? Come on, you can draw them later!"
+    else:
+        sibling "Maybe you'll find your thing at Knewton. No rush, though."
 
     scene gate day with dissolve
 
-    "Finally, they would reach the gate to Knewton Academy."
+    "Finally, they reach the gate to Knewton Academy."
+
+    show sibling happy at ch2_sibling with dissolve
+
+    sibling "Here we are! Quick test, before I let you go."
+
+    menu ch2_route_test:
+        sibling "Which way did we turn at the T-junction?"
+
+        "Left":
+            show sibling surprised
+            sibling "Left?! You'd end up on the other side of town! It's {b}right{/b} at the T-junction."
+            show sibling happy
+
+        "Right":
+            $ knows_route = True
+            $ Sibling_friendship += 0.1
+            $ notify_event("[sibling_name()] is impressed.", icon="images/ui/icons/relationship_positive.png")
+            sibling "Yes! See, you were listening!"
+
+        "There was a T-junction?":
+            show sibling surprised
+            sibling "You're kidding. It's {b}right{/b} at the T-junction. Right!"
+            show sibling happy
+
+    sibling "Okay, I have to get to my own class. Go and make some friends. Happy birthday, [player_name()]!"
+
+    hide sibling with dissolve
+
+    "And just like that, [player_name()] is standing at the gate alone."
 
     menu freehint:
         "Psst... [player_name()]! Would you like a hint?"
 
         "Okay...?":
-            "I'm not supposed to give out hints like this but..."
-            "make sure you remember the route to school! [sibling_name()] might not be around to help you if you forget!"
-            "Also, choices matter in this game! So make sure you choose wisely!"
-            "Finally, make sure you pay attention to the quests and storyline. You might miss something important if you don't!"
-            "This game has multiple endings, so make sure you don't regret your choices!"
-            "Regardless, you can always replay the game to see what you missed!"
+            jump ch2_give_hint
 
         "No thanks!":
-            "Are you sure? You might regret it later if you don't take the hint!"
+            pass
 
-    "Anyway, have fun!"
-    
-    jump ch3_meetingPeople     
-return
+    menu ch2_hint_confirm:
+        "Are you sure? You might regret it later if you don't take the hint!"
+
+        "Fine, tell me.":
+            jump ch2_give_hint
+
+        "I'm sure.":
+            "Suit yourself!"
+            jump ch2_to_school
+
+    label ch2_give_hint:
+        $ took_hint = True
+        "I'm not supposed to give out hints like this but..."
+        "make sure you remember the route to school! [sibling_name()] might not be around to help you if you forget!"
+        "Also, choices matter in this game, so choose wisely. And keep an eye on your quests!"
+
+    label ch2_to_school:
+        "Anyway, have fun!"
+
+    jump ch3_meetingPeople

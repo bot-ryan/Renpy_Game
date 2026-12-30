@@ -1529,7 +1529,9 @@ screen quick_menu():
     zorder 100
 
     # 1. Desktop Hotkeys
-    key "K_q" action ToggleScreen("quest_log_screen")
+    # (turned off while the player is typing, so "q" can be used in names)
+    if not renpy.get_screen("input"):
+        key "K_q" action ToggleScreen("quest_log_screen")
 
     if quick_menu:
 

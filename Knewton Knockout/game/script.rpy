@@ -11,8 +11,7 @@ label start:
     call init_quests
     #jump ch1_intro
 
-    stop music fadeout 2.0
-    play music "zen.ogg"  fadein 2.0
+    play music "zen.ogg" fadeout 2.0 fadein 2.0
     scene knewton
     scene sun_background01
     with Fade(1.0, 0.5, 2.0)

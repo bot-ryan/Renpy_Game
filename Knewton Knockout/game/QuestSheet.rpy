@@ -108,9 +108,8 @@ init python:
                 self.quests[quest_id].complete()
 
 
-    # Initialize Manager Store Object
-    if not hasattr(store, "quest_mgr"):
-        store.quest_mgr = QuestManager()
+# Created with default (not init python) so quest progress is stored in save files
+default quest_mgr = QuestManager()
 
 
 # =========================================================
@@ -121,9 +120,9 @@ screen quest_log_screen():
     modal True
 
     # Hotkey & Escape toggles
-    key "K_q" action Hide("quest_log_screen")
-    key "shift_K_q" action Hide("quest_log_screen")
-    key "game_menu" action [Hide("quest_log_screen"), Return()]
+    key "K_q" action If(_menu, Return(), Hide("quest_log_screen"))
+    key "shift_K_q" action If(_menu, Return(), Hide("quest_log_screen"))
+    key "game_menu" action If(_menu, Return(), Hide("quest_log_screen"))
 
     # Default selected quest ID variable
     default selected_quest_id = None
@@ -155,7 +154,7 @@ screen quest_log_screen():
             hbox:
                 xfill True
                 text "QUEST JOURNAL" size 26 bold True color "#f59e0b" yalign 0.5
-                textbutton "✕ Close" action Hide("quest_log_screen") align (1.0, 0.5)
+                textbutton "✕ Close" action If(_menu, Return(), Hide("quest_log_screen")) align (1.0, 0.5)
 
             # Two-Panel Layout Divider
             hbox:
@@ -241,11 +240,11 @@ screen quest_log_screen():
                                         spacing 10
                                         # Check if this specific step index was finished
                                         if cur_q.status == "COMPLETED" or cur_q.is_step_completed(idx):
-                                            text "[[✓]]" size 16 bold True color "#10b981"
+                                            text "[[✓]" size 16 bold True color "#10b981"
                                             text step_text size 15 color "#9ca3af" strikethrough True
                                         # All uncompleted / remaining steps
                                         else:
-                                            text "[[ ]]" size 16 color "#6b7280"
+                                            text "[[ ]" size 16 color "#6b7280"
                                             text step_text size 15 color "#d1d5db"
 
                             null height 15

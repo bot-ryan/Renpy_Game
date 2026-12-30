@@ -12,7 +12,6 @@ init python:
             "gender": "Female",
             "color": "#ff9999",
             "images": {
-                "cake": f"{student_path}/nana/nana_cake.png",
                 "default": f"{student_path}/nana/nana_default.png",
             },  
             "random_dialogues": [
@@ -26,7 +25,6 @@ init python:
             "gender": "Male",
             "color": "#9999ff",
             "images": {
-                "cake": f"{student_path}/jake/jake_cake.png",
                 "default": f"{student_path}/jake/jake_default.png",
             },  
             "random_dialogues": [
@@ -54,11 +52,11 @@ init python:
             "gender": "Female",
             "color": "#d94747",
             "images": {
-                "default": f"{student_path}/allena/allenna_default.png",
-                "happy" : f"{student_path}/allena/allenna_happy.png",
-                "think" : f"{student_path}/allena/allenna_think.png",
-                "shocked" : f"{student_path}/allena/allenna_shocked.png",
-                "angry" : f"{student_path}/allena/allenna_angry.png",
+                "default": f"{student_path}/allenna/allenna_default.png",
+                "happy" : f"{student_path}/allenna/allenna_happy.png",
+                "think" : f"{student_path}/allenna/allenna_think.png",
+                "shocked" : f"{student_path}/allenna/allenna_shocked.png",
+                "angry" : f"{student_path}/allenna/allenna_angry.png",
             },
             "random_dialogues": [
                 "holeh moleh.",
@@ -93,7 +91,7 @@ init python:
         char_obj = Character(data["name"], color=data.get("color", "#ffffff"), image=char_id)
         setattr(store, char_id, char_obj)
 
-        # Automatically registers images (e.g., image nana cake = "...")
+        # Automatically registers images (e.g., image nana default = "...")
         for emotion, path in data.get("images", {}).items():
             renpy.image((char_id, emotion), path)
 
@@ -159,11 +157,6 @@ image sibling happy = ConditionSwitch(
 image sibling surprised = ConditionSwitch(
     "player_gender == 'F'", "images/characters/student/jake/jake_surprised.png",
     "True", "images/characters/student/nana/nana_surprised.png"
-)
-
-image sibling cake = ConditionSwitch(
-    "player_gender == 'F'", "images/characters/student/jake/jake_cake.png",
-    "True", "images/characters/student/nana/nana_cake.png"
 )
 
 #2 for character pronouns

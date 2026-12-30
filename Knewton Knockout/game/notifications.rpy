@@ -84,10 +84,6 @@ init python:
             renpy.timeout(0.1)
             self.process_next()
 
-    # Global instance of the queue manager
-    toast_mgr = ToastQueueManager()
-
-
     # ---------------------------------------------------------
     # HELPER FUNCTIONS FOR DIALOGUE & STORY SCRIPTS
     # ---------------------------------------------------------
@@ -119,6 +115,11 @@ init python:
                 sfx=data.get("sfx", DEFAULT_ACHIEVEMENT_SFX),
                 duration=4.5
             )
+
+
+# Global instance of the queue manager
+# ("default" gives each new game a fresh one, so popups can't get stuck)
+default toast_mgr = ToastQueueManager()
 
 
 # =========================================================
