@@ -13,7 +13,7 @@ label start:
 
     play music "zen.ogg" fadeout 2.0 fadein 2.0
     scene knewton
-    scene sun_background01
+    scene bg_sun_animated
     with Fade(1.0, 0.5, 2.0)
     show sun_particles
     
@@ -69,6 +69,10 @@ label start:
     "???" "Wake up, {b}[player_name()]{/b}! It's your first day at Knewton Academy! You should probably get up and get ready for your first class!"
 
     "{b}[player_name()]{/b}" "Wait... my name is {b}[player_name()]{/b}?!"
+
+    "That dream again... The same sun. The same voice in my head, asking the same question."
+
+    "One of these days, I'm going to stay asleep long enough to hear the answer."
 
     #jump to intro chapter
     jump ch1_intro

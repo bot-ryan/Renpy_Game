@@ -12,30 +12,39 @@ label ch1_intro:
 
     sibling "Happy birthday, {b}[player_name()]{/b}! Today is a very special day for you!"
 
+    # Link back to the dream
+    sibling "You were talking in your sleep again, by the way. You kept asking who you are."
+    "{b}[player_name()]{/b}" "...Did I ever get an answer?"
+    sibling "You snored. So, not really."
+
+    # The sibling reacts to the passion picked in the dream
+    if likes_science:
+        sibling "Also, whatever you left bubbling on your desk last night, I put it outside. It was starting to glow."
+    elif likes_art:
+        sibling "Also, you have paint on your cheek. Did you fall asleep drawing again?"
+    elif likes_games:
+        sibling "Also, were you up all night gaming again? I could hear you yelling at the final boss."
+    elif likes_sports:
+        sibling "Also, no more midnight push-ups, please. I could feel the floor shaking from my room."
+    else:
+        sibling "And don't look so worried. Nobody expects you to have your whole life planned out before breakfast."
+
     menu changenameorgender:
         sibling "Are you excited to start your first day at Knewton Academy?"
 
         "Yes! I can't wait to start my first day at Knewton Academy!":
             show sibling happy with dissolve
             sibling "That's the spirit! Let's get going!"
+            jump ch1_confirm
 
-            # 1. Build the summary text message
-            $ summary_msg = (
-                f"CHARACTER SUMMARY:\n"
-                f"• Your Name: {player_name()}\n"
-                f"• Gender: {player_gender}\n"
-                f"WARNING: Once you proceed, these choices CANNOT be changed again.\n\n"
-                f"Are you sure you want to continue?"
-            )
-
-            # 2. Open the built-in Ren'Py GUI popup box
-            if renpy.confirm(summary_msg):
-                # Player pressed 'Yes' / Confirmed
-                sibling "Great! Off to school we go!"
-                jump ch2_toKnewton
-            else:
-                # Player pressed 'No' / Wants to edit
-                jump changenameorgender
+        "Honestly... I'm scared.":
+            show sibling surprised with dissolve
+            sibling "Scared? You? Of what?"
+            "{b}[player_name()]{/b}" "What if everyone there already knows who they are... except me?"
+            show sibling happy with dissolve
+            sibling "Then they're all pretending. Trust me, nobody has that figured out on day one."
+            sibling "And you won't be walking in there alone. We're going together, remember?"
+            jump ch1_confirm
 
         "My name isn't {b}[player_name()]{/b}...":
             show sibling surprised with dissolve
@@ -83,4 +92,23 @@ label ch1_intro:
             # 3. Loop back to re-confirm or allow further tweaks
             jump changenameorgender
 
-    return
+# Shared by the excited and scared answers
+label ch1_confirm:
+
+    # 1. Build the summary text message
+    $ summary_msg = (
+        f"CHARACTER SUMMARY:\n"
+        f"• Your Name: {player_name()}\n"
+        f"• You are a: {'Boy' if player_gender == 'M' else 'Girl'}\n"
+        f"WARNING: Once you proceed, these choices CANNOT be changed again.\n\n"
+        f"Are you sure you want to continue?"
+    )
+
+    # 2. Open the built-in Ren'Py GUI popup box
+    if renpy.confirm(summary_msg):
+        # Player pressed 'Yes' / Confirmed
+        sibling "Great! Off to school we go!"
+        jump ch2_toKnewton
+    else:
+        # Player pressed 'No' / Wants to edit
+        jump changenameorgender

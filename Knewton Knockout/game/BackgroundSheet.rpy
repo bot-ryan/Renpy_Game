@@ -18,10 +18,11 @@ image bg_sun_animated:
 
 # 2. Golden Sun-Mote Particle Overlay
 image sun_particles = SnowBlossom(
-    "images/particles/sun_mote.png", # A tiny soft yellow dot PNG
+    "images/particles/sun_mote_soft.png", # A tiny soft yellow glow PNG
     count=40,
     border=50,
     xspeed=(-15, 15),
     yspeed=(-25, -8),
-    start=0.0
+    start=0.0,
+    fast=True # Motes are already floating when the scene opens
 )
