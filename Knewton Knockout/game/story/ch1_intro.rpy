@@ -4,9 +4,7 @@ label ch1_intro:
 
     play music "a_good_day.ogg" fadeout 2.0 fadein 2.0
     scene mc_bedroom_morning
-    show sibling happy:
-        yalign 0.0
-        xalign 0.5
+    show sibling happy at sibling_spot
     
     with Fade(1.0, 1.0, 1.0)
 
@@ -67,9 +65,7 @@ label ch1_intro:
 
             show sibling happy with dissolve
             sibling "Got it! Let's try that again!"
-            show sibling happy:
-                yalign 0.0
-                xalign 0.5
+            show sibling happy at sibling_spot
             sibling "Happy birthday, {b}[player_name()]{/b}!"
 
             jump changenameorgender
@@ -85,9 +81,7 @@ label ch1_intro:
             show sibling surprised with dissolve
             sibling "Oh, my mistake! So you're {b}[player_name()]{/b}, and I'm {b}[sibling_name()]{/b}!"
 
-            show sibling happy:
-                yalign 0.0
-                xalign 0.5
+            show sibling happy at sibling_spot
             
             # 3. Loop back to re-confirm or allow further tweaks
             jump changenameorgender

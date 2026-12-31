@@ -4,18 +4,13 @@ default talked_allenna = False
 default talked_celeste = False
 default ch3_class_open = False    # True once the "Go to class" button has appeared
 
-# Where the girls stand while you talk to them
+# Where Allenna stands while you talk to her
 transform ch3_talk_allenna(x=0.5):
     zoom 2.0
     xanchor 0.5
     xpos x
     yanchor 0.0
     ypos 12
-
-transform ch3_talk_celeste:
-    zoom 1.3
-    xalign 0.5
-    yalign 1.0
 
 # Allenna's drawing, on a sheet of white paper
 image ch3_drawing = Composite(
@@ -33,23 +28,8 @@ transform ch3_show_drawing:
 # 1. CLICKABLE SCREEN FOR THIS SCENE
 # =========================================================
 screen ch3_interact():
-    imagebutton:
-        idle "images/characters/student/allenna/allenna_default.png"
-        hover Transform("images/characters/student/allenna/allenna_default.png", matrixcolor=BrightnessMatrix(0.15))
-        at Transform(zoom=1.5) # <--- Apply zoom to the button itself!
-        xalign 0.25
-        yalign 1.0
-        focus_mask True
-        action Return("allenna")
-
-    
-    imagebutton:
-        idle "images/characters/student/celeste/celeste_default.png"
-        hover Transform("images/characters/student/celeste/celeste_default.png", matrixcolor=BrightnessMatrix(0.15))
-        xalign 0.75
-        yalign 1.0
-        focus_mask True
-        action Return("celeste")
+    use character_button("allenna", 0.25, scale=1.5)
+    use character_button("celeste", 0.75)
 
     # Only appears once you've talked to both girls
     if talked_allenna and talked_celeste:
@@ -86,14 +66,8 @@ label ch3_meetingPeople:
     scene courtyard2 day
     with Fade(1.0, 1.0, 1.0)
 
-    show allenna_default with dissolve:
-        zoom 1.5
-        xalign 0.25
-        yalign 1.0
-
-    show celeste_default with dissolve:
-        xalign 0.75
-        yalign 1.0
+    show allenna default at char_spot(0.25, scale=1.5) with dissolve
+    show celeste default at char_spot(0.75) with dissolve
 
     pause 0.5
 
@@ -140,7 +114,7 @@ label ch3_meetingPeople:
         # --- TALK TO CELESTE ---
         elif _return == "celeste":
             scene courtyard2 day
-            show celeste default at ch3_talk_celeste
+            show celeste default at char_spot(scale=1.3)
             with dissolve
 
             if talked_celeste:

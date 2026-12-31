@@ -5,11 +5,6 @@ default Sibling_friendship = 0.8   # from 0.1 to 1.0, same as the others in vari
 default knows_route = False        # True if the player got the T-junction question right
 default took_hint = False          # True if the player accepted the hint at the gate
 
-# Where the sibling stands during the walk
-transform ch2_sibling:
-    xalign 0.5
-    yalign 0.0
-
 label ch2_toKnewton:
 
     play music "chill_music01.ogg" fadeout 2.0 fadein 2.0
@@ -22,7 +17,7 @@ label ch2_toKnewton:
     "Knewton Academy is just a few minutes away, so [player_name()] and [sibling_name()] are walking there."
     "If it rained, their parents would drive them instead. Luckily, there isn't a cloud worth worrying about."
 
-    show sibling happy at ch2_sibling with dissolve
+    show sibling happy at sibling_spot with dissolve
 
     sibling "Birthday and first day of school, all at once. What are you looking forward to the most?"
 
@@ -75,7 +70,7 @@ label ch2_toKnewton:
         "[player_name()] is neither good nor bad at sports."
         "So naturally, [p.he] would blend in with [p.his] friends, but [p.he] never stood out amongst them either."
 
-    show sibling happy at ch2_sibling with dissolve
+    show sibling happy at sibling_spot with dissolve
 
     if likes_sports:
         sibling "I bet you were thinking of a way to make this walk into a sports challenge, weren't you?"
@@ -92,7 +87,7 @@ label ch2_toKnewton:
 
     "Finally, they reach the gate to Knewton Academy."
 
-    show sibling happy at ch2_sibling with dissolve
+    show sibling happy at sibling_spot with dissolve
 
     sibling "Here we are! Quick test, before I let you go."
 
