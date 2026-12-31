@@ -46,6 +46,15 @@ init python:
                 return word
         return RELATIONSHIP_WORDS[-1][1]
 
+    # The ruler's colour when it is empty, half full and full. It blends in between.
+    RULER_COLORS = ("#d9545a", "#f6c445", "#6fae3c")
+
+    def ruler_color(points):
+        low, middle, high = [Color(c) for c in RULER_COLORS]
+        if points < 0.5:
+            return low.interpolate(middle, points * 2)
+        return middle.interpolate(high, points * 2 - 1)
+
     def relationship_rows():
         """Everyone on the Relationships page, as (name, photo, crop, points, met)."""
         sibling_id = "jake" if store.player_gender == "F" else "nana"
@@ -57,7 +66,7 @@ init python:
             data = CHARACTER_DATA[r["id"]]
             rows.append((
                 data["name"],
-                data["images"]["default"],
+                character_image(r["id"]),
                 r["crop"],
                 getattr(store, r["points"], 0.0),
                 getattr(store, r["met"], False),
@@ -244,6 +253,7 @@ screen relationships():
                                         bar:
                                             style "planner_meter"
                                             value StaticValue(points, 1.0)
+                                            left_bar Solid(ruler_color(points))
                                         add "gui/planner/ruler.png" xysize (380, 42)
                                 else:
                                     text "???" style "planner_heading"
