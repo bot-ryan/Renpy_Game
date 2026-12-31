@@ -73,8 +73,9 @@ init python:
             "images": {
                 "default": f"{student_path}/celeste/celeste_default.png",
                 "happy" : f"{student_path}/celeste/celeste_happy.png",
-                "think" : f"{student_path}/celeste/celeste_think.png",
-                "shocked" : f"{student_path}/celeste/celeste_shocked.png",
+                "concerned" : f"{student_path}/celeste/celeste_concerned.png",
+                "sad" : f"{student_path}/celeste/celeste_sad.png",
+                "smirk" : f"{student_path}/celeste/celeste_smirk.png",
                 "angry" : f"{student_path}/celeste/celeste_angry.png",
             },
             "random_dialogues": [
