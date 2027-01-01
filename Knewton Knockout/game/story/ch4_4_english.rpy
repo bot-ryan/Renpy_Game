@@ -3,9 +3,6 @@
 # Classmates: Nadia (writes mysteries, suspects everyone), Kenji (always sleepy, secretly a poet)
 # Stat: charisma
 
-default Nadia_friendship = 0.2
-default Kenji_friendship = 0.2
-
 label ch4_4_english:
 
     scene library afternoon

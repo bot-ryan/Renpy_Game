@@ -3,8 +3,6 @@
 # Classmates: Marcus (turns everything into a race), Zara (a dancer with endless energy)
 # Stat: fitness
 
-default Marcus_friendship = 0.2
-default Zara_friendship = 0.2
 default beat_marcus = False    # True if the player won the race. Remembered for later chapters.
 
 label ch4_5_sports:

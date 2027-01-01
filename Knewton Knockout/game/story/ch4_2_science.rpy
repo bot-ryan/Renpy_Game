@@ -3,9 +3,6 @@
 # Classmates: Theo (full of random facts), Dev (builds things that almost work)
 # Stat: knowledge
 
-default Theo_friendship = 0.2
-default Dev_friendship = 0.2
-
 # The laboratory picture is smaller than the other backgrounds, so stretch it to fill the screen
 image ch4_lab = Transform("images/backgrounds/school/Science Laboratory Room Day.png", xysize=(1920, 1080))
 

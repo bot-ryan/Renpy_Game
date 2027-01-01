@@ -3,9 +3,6 @@
 # Classmates: Owen (a worrier who plans everything), Ruby (bold, allergic to rules)
 # Stat: logic
 
-default Owen_friendship = 0.2
-default Ruby_friendship = 0.2
-
 label ch4_1_math:
 
     scene classroom day

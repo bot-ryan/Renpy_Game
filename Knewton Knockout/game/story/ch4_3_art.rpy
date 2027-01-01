@@ -3,8 +3,6 @@
 # Classmates: Sam (laid-back doodler with a lucky beanie), and Allenna from chapter 3
 # Stat: creativity
 
-default Sam_friendship = 0.2
-
 label ch4_3_art:
 
     scene arts room day

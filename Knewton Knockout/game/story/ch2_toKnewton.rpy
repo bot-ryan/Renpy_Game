@@ -1,7 +1,6 @@
 # game/story/ch2_toKnewton.rpy
 
 # Remembered for later chapters
-default Sibling_friendship = 0.8   # from 0.1 to 1.0, same as the others in variables.rpy
 default knows_route = False        # True if the player got the T-junction question right
 default took_hint = False          # True if the player accepted the hint at the gate
 

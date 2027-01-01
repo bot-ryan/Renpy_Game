@@ -1,8 +1,34 @@
 # STORES ALL VARIABLES USED IN THE GAME
 
-#General friendship points (from 0.1 to 1.0)
+# Friendship points (from 0.0 to 1.0). Everyone's are here.
+# To add someone, use their id from CharacterSheet.rpy with a capital first letter, then _friendship.
+# The planner finds them by that name.
+
+# Chapter 2
+default Sibling_friendship = 0.8
+
+# Chapter 3
 default Allenna_friendship = 0.2
 default Celeste_friendship = 0.2
+
+# Chapter 4 - Math
+default Owen_friendship = 0.2
+default Ruby_friendship = 0.2
+
+# Chapter 4 - Science
+default Theo_friendship = 0.2
+default Dev_friendship = 0.2
+
+# Chapter 4 - Art
+default Sam_friendship = 0.2
+
+# Chapter 4 - English
+default Nadia_friendship = 0.2
+default Kenji_friendship = 0.2
+
+# Chapter 4 - P.E.
+default Marcus_friendship = 0.2
+default Zara_friendship = 0.2
 
 # Prologue 
 default player_gender = "M"
