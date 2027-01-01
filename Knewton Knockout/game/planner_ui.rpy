@@ -7,20 +7,26 @@
 # =========================================================
 # 1. WHO SHOWS UP ON THE RELATIONSHIPS PAGE
 # =========================================================
-# To add a character, copy one of the lines below:
-#   id     = their id in CHARACTER_DATA (CharacterSheet.rpy)
-#   points = the name of their friendship variable (0.0 to 1.0)
-#   met    = the name of a variable that turns True once the player meets them
-#   crop   = the part of their default sprite to use as a photo (x, y, width, height), about 5 wide for every 6 tall
+# The player's sibling is always first. Everyone else appears by themselves the first
+# time they speak, in the order the player meets them. You don't need to add anyone here.
 #
-# The player's sibling is added automatically at the top.
+# A character gets a friendship ruler if there is a variable named after their id.
+# For "owen" that is:   default Owen_friendship = 0.2      (0.0 to 1.0)
+# Without that variable they are still shown, but with no ruler. The teachers work like this.
+
+# The ids of everyone who has spoken to the player. Stored in save files.
+default people_met = []
 
 init python:
 
-    RELATIONSHIPS = [
-        dict(id="allenna", points="Allenna_friendship", met="talked_allenna", crop=(85, 78, 240, 289)),
-        dict(id="celeste", points="Celeste_friendship", met="talked_celeste", crop=(225, 10, 400, 482)),
-    ]
+    # The part of a character's default sprite to use as a photo (x, y, width, height),
+    # about 5 wide for every 6 tall. Anyone who isn't listed uses DEFAULT_CROP,
+    # which fits the 20 tall characters (from Marcus to Coach Reed).
+    DEFAULT_CROP = (72, 100, 250, 301)
+    PHOTO_CROPS = {
+        "allenna": (85, 78, 240, 289),
+        "celeste": (225, 10, 400, 482),
+    }
 
     PLAYER_PHOTOS = {
         "jake": ("images/characters/student/jake/jake_default.png", (300, 0, 400, 482)),
@@ -55,24 +61,52 @@ init python:
             return low.interpolate(middle, points * 2)
         return middle.interpolate(high, points * 2 - 1)
 
-    def relationship_rows():
-        """Everyone on the Relationships page, as (name, photo, crop, points, met)."""
-        sibling_id = "jake" if store.player_gender == "F" else "nana"
-        photo, crop = PLAYER_PHOTOS[sibling_id]
-        name = store.brother_name if sibling_id == "jake" else store.sister_name
-        rows = [(name, photo, crop, store.Sibling_friendship, True)]
+    def meet(char_id):
+        if char_id in CHARACTER_DATA and char_id not in (BROTHER_ID, SISTER_ID) and char_id not in store.people_met:
+            store.people_met = store.people_met + [char_id]
 
-        for r in RELATIONSHIPS:
-            data = CHARACTER_DATA[r["id"]]
-            rows.append((
-                data["name"],
-                character_image(r["id"]),
-                r["crop"],
-                getattr(store, r["points"], 0.0),
-                getattr(store, r["met"], False),
+    # Runs every time someone starts to speak
+    def meet_speaker(event, **kwargs):
+        if event == "begin":
+            meet(renpy.get_say_image_tag())
+
+    config.all_character_callbacks.append(meet_speaker)
+
+    # Older saves don't know who was met, so work it out from what they do know
+    def meet_from_old_save():
+        if getattr(store, "talked_allenna", False):
+            meet("allenna")
+        if getattr(store, "talked_celeste", False):
+            meet("celeste")
+        for line in store._history_list:
+            meet(getattr(line, "image_tag", None))
+
+    config.after_load_callbacks.append(meet_from_old_save)
+
+    def relationship_people():
+        """Everyone on the Relationships page. "points" is None for people without a ruler."""
+        sibling_id = BROTHER_ID if store.player_gender == "F" else SISTER_ID
+        photo, crop = PLAYER_PHOTOS[sibling_id]
+        name = store.brother_name if sibling_id == BROTHER_ID else store.sister_name
+        people = [dict(id=sibling_id, name=name, photo=photo, crop=crop, points=store.Sibling_friendship, teacher=False)]
+
+        for char_id in store.people_met:
+            if "default" not in CHARACTER_IMAGES.get(char_id, {}):
+                continue
+            photo = character_image(char_id)
+            people.append(dict(
+                id=char_id,
+                name=CHARACTER_DATA[char_id]["name"],
+                photo=photo,
+                crop=PHOTO_CROPS.get(char_id, DEFAULT_CROP),
+                points=getattr(store, char_id.capitalize() + "_friendship", None),
+                teacher="/teacher/" in photo,
             ))
 
-        return [(n, p, c, min(1.0, max(0.0, pts)), m) for n, p, c, pts, m in rows]
+        for person in people:
+            if person["points"] is not None:
+                person["points"] = min(1.0, max(0.0, person["points"]))
+        return people
 
     def player_photo():
         return PLAYER_PHOTOS["jake" if store.player_gender == "M" else "nana"]
@@ -177,21 +211,22 @@ screen game_menu(title):
 # =========================================================
 # 4. THE RELATIONSHIPS PAGE
 # =========================================================
-screen planner_photo(photo, crop, size, met=True):
+screen planner_photo(photo, crop, size):
 
     frame:
         style "planner_photo"
-        yalign 0.5
-
-        if met:
-            add Transform(photo, crop=crop, xysize=size, fit="cover")
-        else:
-            add Transform(photo, crop=crop, xysize=size, fit="cover", matrixcolor=ColorizeMatrix("#7e96b2", "#7e96b2"))
+        add Transform(photo, crop=crop, xysize=size, fit="cover")
 
 
 screen relationships():
 
     tag menu
+
+    # The id of the person shown in detail. The sibling is shown first.
+    default chosen = None
+
+    $ people = relationship_people()
+    $ person = next((i for i in people if i["id"] == chosen), people[0])
 
     key "K_p" action Return()
     key "K_q" action Return()
@@ -223,43 +258,76 @@ screen relationships():
                             add passion_icon xysize (60, 60) fit "contain" yalign 0.5
                         text passion style "planner_hand" size 42 yalign 0.5
 
-        # Right page: everyone else
+            # The player's stats (see StatSheet.rpy)
+            vbox:
+                ypos 402
+                text _("Stats") style "planner_heading" size 34
+                null height 6
+
+                for stat in STATS:
+                    fixed:
+                        xysize (613, min(64, 320 // len(STATS)))
+                        text stat_name(stat) style "planner_hand" xpos 8 yalign 0.5
+                        text str(get_stat(stat)) style "planner_heading" size 34 xalign 0.98 yalign 0.5
+                        add Solid(planner.rule) xysize (613, 2) yalign 1.0
+
+        # Right page: one person in detail, and everyone's portraits below to click on
         fixed:
             style "planner_right"
 
-            viewport:
-                style_prefix "planner"
-                mousewheel True
-                draggable True
-                scrollbars ("vertical" if len(relationship_rows()) > 3 else None)
+            hbox:
+                spacing 18
+                use planner_photo(person["photo"], person["crop"], (200, 241))
 
                 vbox:
-                    for name, photo, crop, points, met in relationship_rows():
+                    ysize 273
+                    yalign 0.5
+                    $ points = person["points"]
 
-                        hbox:
-                            ysize 266
-                            spacing 26
-                            use planner_photo(photo, crop, (156, 188), met)
+                    null height 40
+                    text person["name"] style "planner_heading" substitute False
 
-                            vbox:
-                                yalign 0.5
-                                if met:
-                                    text name style "planner_heading" substitute False
-                                    text relationship_word(points) style "planner_hand"
-                                    null height 12
-                                    fixed:
-                                        xysize (380, 42)
-                                        add Solid(planner.paper) xysize (380, 42)
-                                        bar:
-                                            style "planner_meter"
-                                            value StaticValue(points, 1.0)
-                                            left_bar Solid(ruler_color(points))
-                                        add "gui/planner/ruler.png" xysize (380, 42)
-                                else:
-                                    text "???" style "planner_heading"
-                                    text _("Not met yet") style "planner_hand" color planner.grey
+                    if person["teacher"]:
+                        text _("Teacher") style "planner_hand"
+                    elif points is not None:
+                        text relationship_word(points) style "planner_hand"
 
-                        add Solid(planner.rule) xysize (580, 2)
+                    if points is not None:
+                        null height 12
+                        fixed:
+                            xysize (350, 39)
+                            add Solid(planner.paper) xysize (350, 39)
+                            bar:
+                                style "planner_meter"
+                                xysize (344, 33)
+                                value StaticValue(points, 1.0)
+                                left_bar Solid(ruler_color(points))
+                            add "gui/planner/ruler.png" xysize (350, 39)
+
+            add Solid(planner.rule) xysize (600, 2) ypos 290
+            text _("People you've met") style "planner_small" ypos 302
+
+            fixed:
+                pos (0, 346)
+                xysize (609, 544)
+
+                vpgrid:
+                    style_prefix "planner"
+                    cols 5
+                    xspacing 5
+                    yspacing 6
+                    mousewheel True
+                    draggable True
+                    scrollbars ("vertical" if len(people) > 20 else None)
+
+                    for i in people:
+                        button:
+                            style "planner_portrait"
+                            selected i["id"] == person["id"]
+                            action SetScreenVariable("chosen", i["id"])
+
+                            add Transform(i["photo"], crop=i["crop"], xysize=(80, 92), fit="cover") xalign 0.5
+                            text i["name"] style "planner_portrait_text" substitute False
 
 
 # =========================================================
@@ -324,9 +392,25 @@ style planner_meter is default:
     left_bar Solid(planner.yellow)
     right_bar Solid(planner.paper)
 
+# The small portraits on the Relationships page
+style planner_portrait is default:
+    xysize (112, 130)
+    padding (0, 5)
+    background Solid("#ffffff")
+    hover_background Solid("#f6c44566")
+    selected_background Solid(planner.yellow)
+    activate_sound "audio/sfx/ui_button_click.wav"
+
+style planner_portrait_text is planner_hand:
+    size 24
+    xalign 0.5
+    yalign 1.0
+
 # Scrollbars on planner pages
 style planner_vscrollbar is default:
     xsize 12
+    bar_vertical True
+    bar_invert True
     base_bar Solid(planner.rule)
     thumb Solid(planner.blue)
     unscrollable "hide"

@@ -222,7 +222,9 @@ screen choice(items):
 
     vbox:
         for i in items:
-            textbutton i.caption action i.action
+            # Some choices need a stat, such as "Win the race" (fitness=5). See StatSheet.rpy.
+            textbutton choice_text(i.caption, i.kwargs):
+                action (i.action if choice_unlocked(i.kwargs) else None)
 
 
 style choice_vbox is vbox
@@ -242,13 +244,14 @@ style choice_button is default:
     padding (60, 12, 40, 20)
     background Frame("gui/planner/choice.png", 40, 30, 30, 36)
     hover_background Frame("gui/planner/choice_hover.png", 40, 30, 30, 36)
+    insensitive_background Transform(Frame("gui/planner/choice.png", 40, 30, 30, 36), matrixcolor=SaturationMatrix(0.0) * BrightnessMatrix(-0.12))
 
 style choice_button_text is default:
     font planner.print_font
     size 32
     line_spacing -8
     color planner.ink
-    insensitive_color "#5a6c8080"
+    insensitive_color "#4a5766"
     align (0.5, 0.5)
     textalign 0.5
 
