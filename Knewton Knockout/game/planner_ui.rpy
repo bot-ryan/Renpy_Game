@@ -174,8 +174,8 @@ screen navigation():
         spacing 14
 
         if not main_menu:
-            use planner_tab(_("Quests"), planner.gold, ShowMenu("quest_log_screen"), "quest_log_screen")
             use planner_tab(_("Relationships"), planner.red, ShowMenu("relationships"), "relationships")
+            use planner_tab(_("Quests"), planner.gold, ShowMenu("quest_log_screen"), "quest_log_screen")
             use planner_tab(_("History"), planner.green, ShowMenu("history"), "history")
             use planner_tab(_("Save"), planner.blue, ShowMenu("save"), "save")
 

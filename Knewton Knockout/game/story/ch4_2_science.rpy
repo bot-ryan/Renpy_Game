@@ -6,6 +6,8 @@
 # The laboratory picture is smaller than the other backgrounds, so stretch it to fill the screen
 image ch4_lab = Transform("images/backgrounds/school/Science Laboratory Room Day.png", xysize=(1920, 1080))
 
+default fixed_stirrer = False    # True if the player fixed Dev's stirrer. Remembered for later chapters.
+
 label ch4_2_science:
 
     scene ch4_lab
@@ -134,8 +136,31 @@ label ch4_2_science:
             $ notify_event("Dev is crushed.", icon="images/ui/icons/relationship_negative.png", sfx="audio/sfx/peppa-pig-fail.wav")
             dev sad "Oh. Right. Yeah."
 
+    "Mr. Tan unplugs the stirrer and waits until it has cooled down."
+    tan default "It's safe to touch now. Would anybody like to find out what went wrong?"
+
+    # The locked choice needs 5 Knowledge. This class gives up to 4 points before it,
+    # so only a player with a passion for science (who starts with 3) can get there.
+    menu ch4_dev_repair:
+        "The stirrer sits on the table, smelling of burnt toast. What do you do?"
+
+        "Fix the stirrer yourself" (knowledge=5):
+            $ fixed_stirrer = True
+            "You open the cover and follow the wires. There. The one from the speed dial has come loose."
+            "{b}[player_name()]{/b}" "The motor was getting full power the whole time. That's why it sped up and got so hot."
+            "You fix the wire back in place and close the cover. Mr. Tan checks your work, nods, and plugs it in."
+            "It stirs. Slowly. Smoothly. Nothing is on fire."
+            theo happy "Did you know that no smoke is a good sign?"
+            dev surprised "It works. Something I built actually {i}works!{/i}"
+            dev happy "I'm naming it after you. Everyone, meet the [just_player_name()] 3000!"
+
+        "Let Dev take it home to repair":
+            dev default "I'll open it up tonight. Unplugged, this time."
+            theo default "Did you know that most house fires start in the kitchen?"
+            dev default "Then I'll do it in the garage."
+
     show tan happy at full_body with dissolve
-    tan happy "Good work today, everyone! Dev, please leave the stirrer here. And the other thing in your bag."
+    tan happy "Good work today, everyone! And Dev? Please leave the other thing in your bag with me."
     dev surprised "How did he know about the other thing?"
 
     $ quest_mgr.complete_step("main_first_day", 1)

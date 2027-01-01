@@ -3,6 +3,8 @@
 # Classmates: Nadia (writes mysteries, suspects everyone), Kenji (always sleepy, secretly a poet)
 # Stat: charisma
 
+default kenji_read_poem = False    # True if the player talked Kenji into reading his poem. Remembered for later chapters.
+
 label ch4_4_english:
 
     scene library afternoon
@@ -133,6 +135,32 @@ label ch4_4_english:
             $ Kenji_friendship -= 0.1
             $ notify_event("Kenji pulls his hood up.", icon="images/ui/icons/relationship_negative.png", sfx="audio/sfx/peppa-pig-fail.wav")
             kenji sad "Forget I said anything."
+
+    harris default "We have time for one more poem. Perhaps the mystery poet would like to read one to us in person?"
+    "Kenji slides down in his chair. There's a folded page sticking out of his hoodie pocket."
+
+    # The locked choice needs 5 Charisma. This class gives up to 4 points before it,
+    # so only a player with a passion for influencing (who starts with 3) can get there.
+    menu ch4_kenji_reading:
+        "Nobody else has noticed. What do you do?"
+
+        "Talk Kenji into reading his poem to the class" (charisma=5):
+            $ kenji_read_poem = True
+            "{b}[player_name()]{/b}" "It's a really good poem, Kenji. They should hear the next one from the person who wrote it."
+            "{b}[player_name()]{/b}" "Look at me while you read. Forget about everyone else."
+            kenji surprised "...If I faint, tell people I was napping."
+            "Kenji stands up, unfolds the page, and takes a very deep breath."
+            kenji default "{i}\"The moon stayed up all night again,\nand so, I think, did I.\nShe gets to call it shining.\nI just get asked why.\"{/i}"
+            "For one second, it's completely silent. Then the whole library cheers."
+            harris happy "In all my years, I have never allowed cheering in a library. Today, I will allow it."
+            $ Kenji_friendship += 0.2
+            $ notify_event("Kenji will never forget this.", icon="images/ui/icons/relationship_positive.png")
+            kenji happy "They clapped. For {i}me.{/i} Thanks. I mean it."
+
+        "Keep his secret":
+            "You look at the ceiling and say nothing. Kenji pushes the page deeper into his pocket."
+            harris default "No? A pity. The poet may find me whenever they are ready."
+            kenji default "...Thanks for not saying anything."
 
     "From behind a bookshelf comes the sound of a pencil, writing very fast."
 

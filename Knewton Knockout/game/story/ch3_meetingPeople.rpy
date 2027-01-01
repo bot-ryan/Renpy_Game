@@ -74,7 +74,7 @@ label ch3_meetingPeople:
     "You reach the school's courtyard, where you see two students standing nearby. They seem friendly and approachable."
     "You should probably talk to them to get to know them better. You can click on either of them to start a conversation."
     "Talk to both of them before going to class! You're forced to do this, cause it's part of the main quest..."
-    "Press (P) or click the Planner button at the top left to check your quests if you forget what to do next."
+    "Press (P) or click the Planner button at the top left, then open the Quests tab if you forget what to do next."
 
     if player_gender == "M":
         "I know you're a dude... but don't be an introvert! Just go talk to them!"

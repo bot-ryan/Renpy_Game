@@ -3,6 +3,8 @@
 # Classmates: Sam (laid-back doodler with a lucky beanie), and Allenna from chapter 3
 # Stat: creativity
 
+default designed_mural = False    # True if the player designed the class mural. Remembered for later chapters.
+
 label ch4_3_art:
 
     scene arts room day
@@ -109,6 +111,28 @@ label ch4_3_art:
             sam sad "I know. I'm really sorry. You can have my paper."
 
     show rivera happy at full_body(0.75) with dissolve
+    rivera happy "One last thing, my artists! Our class is painting a mural on the big wall outside. It's empty, and it's {i}begging{/i} for color."
+    rivera default "All we need is a design. Who has an idea?"
+
+    # The locked choice needs 5 Creativity. This class gives up to 4 points before it,
+    # so only a player with a passion for art (who starts with 3) can get there.
+    menu ch4_art_mural:
+        "You picture the big empty wall. What do you do?"
+
+        "Design the mural yourself" (creativity=5):
+            $ designed_mural = True
+            "Your pencil can't keep up with your head. The school becomes a giant ship, sailing through a sea of clouds."
+            "Every window has a different face in it. And at the wheel stands the captain: a tiny frog."
+            sam surprised "Is that... {i}Captain{/i} Gerald?"
+            rivera surprised "Oh! Oh, I have goosebumps!"
+            rivera happy "That's the one. Your design is going on the wall, for the whole school to see!"
+            sam happy "I knew he'd be famous one day."
+
+        "Help paint someone else's design":
+            "Allenna holds up a drawing of a huge sunny garden, and the whole class cheers. That's the one."
+            rivera happy "Beautiful! And a big wall needs many hands. You can start with the sky."
+            sam happy "I'm on clouds. One of them might look a bit like a frog."
+
     rivera happy "Time to clean up, everyone! I'm hanging {i}all{/i} of these on the wall. Yes, even the messy ones."
 
     $ quest_mgr.complete_step("main_first_day", 2)

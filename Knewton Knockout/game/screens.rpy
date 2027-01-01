@@ -266,18 +266,18 @@ screen quick_menu():
     ## Ensure this appears on top of other screens.
     zorder 100
 
-    # P opens the planner. Q still works too.
+    # P opens the planner on the Relationships tab. Q still works too.
     # (turned off while the player is typing, so both can be used in names)
     if not renpy.get_screen("input"):
-        key "K_p" action ShowMenu("quest_log_screen")
-        key "K_q" action ShowMenu("quest_log_screen")
+        key "K_p" action ShowMenu("relationships")
+        key "K_q" action ShowMenu("relationships")
 
     if quick_menu:
 
         # The big button at the top left of the screen
         button:
             style "planner_button"
-            action ShowMenu("quest_log_screen")
+            action ShowMenu("relationships")
             text _("Planner (P)") style "planner_button_text"
 
         # The small buttons along the bottom of the dialogue box

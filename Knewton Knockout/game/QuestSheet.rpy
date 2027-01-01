@@ -270,8 +270,8 @@ screen quest_log_screen():
 #
 # 4. CONTROLS & KEYBINDINGS
 # ------------------------------------------------------------------------------
-# • Toggle Hotkey : Press "P" (or "Q") during gameplay.
-# • Planner button: Click "Planner (P)" at the top left of the screen.
+# • Hotkey        : Press "P" (or "Q") during gameplay, then click the "Quests" tab.
+# • Planner button: Click "Planner (P)" at the top left of the screen, then the "Quests" tab.
 # • Pause Menu    : Access "Quests" from the planner tabs in any menu.
 # • Dismiss       : Press "P", "Q", "Esc", or click "Back to game".
 # ==============================================================================

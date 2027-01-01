@@ -3,6 +3,8 @@
 # Classmates: Owen (a worrier who plans everything), Ruby (bold, allergic to rules)
 # Stat: logic
 
+default solved_puzzle = False    # True if the player solved Mrs. Lim's puzzle. Remembered for later chapters.
+
 label ch4_1_math:
 
     scene classroom day
@@ -101,6 +103,32 @@ label ch4_1_math:
             owen surprised "Me? Um. 20 after the first half, then... 10 dollars?"
             show lim happy at full_body with dissolve
             lim happy "10 dollars is correct. Good teamwork, both of you."
+
+    lim default "We have a few minutes left. Time for my puzzle. In twenty years, not one student has solved it."
+    lim default "A hall has 100 closed lockers, and 100 students walk past them, one by one."
+    lim default "The first student touches every locker. The second touches every 2nd one, the third every 3rd one, and so on."
+    lim default "Touching a locker opens it if it is closed, and closes it if it is open. At the end, how many lockers are open?"
+    owen surprised "A hundred lockers? I'm going to need a bigger chart."
+
+    # The locked choice needs 5 Logic. This class gives up to 4 points before it,
+    # so only a player with a passion for games (who starts with 3) can get there.
+    menu ch4_math_puzzle:
+        "Mrs. Lim holds out the chalk. What do you do?"
+
+        "Solve the puzzle nobody has ever solved" (logic=5):
+            $ solved_puzzle = True
+            "You start small, with just ten lockers. Only 1, 4 and 9 stay open. Wait. You know those numbers."
+            "{b}[player_name()]{/b}" "They're square numbers! All the rest get touched an even number of times, so they end up closed."
+            "{b}[player_name()]{/b}" "There are ten square numbers up to 100. So ten lockers are open!"
+            "The chalk slips out of Mrs. Lim's hand. Then she does something nobody in this room has ever heard. She laughs."
+            lim happy "Ten! Twenty years, and it took you five minutes. Wonderful!"
+            owen surprised "She laughed. I don't have a plan for that."
+            ruby surprised "Forget the lockers. How did you do {i}that?{/i}"
+
+        "Take a guess":
+            "{b}[player_name()]{/b}" "Um... fifty?"
+            lim default "No, but a brave try. Twenty years, and my record still stands."
+            ruby happy "One day, Mrs. Lim. One day."
 
     "The bell rings. Nobody moves until Mrs. Lim nods."
 
