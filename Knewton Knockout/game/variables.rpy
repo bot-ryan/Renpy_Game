@@ -5,7 +5,7 @@
 # The planner finds them by that name.
 
 # Chapter 2
-default Sibling_friendship = 0.8
+default Sibling_friendship = 0.7
 
 # Chapter 3
 default Allenna_friendship = 0.2
