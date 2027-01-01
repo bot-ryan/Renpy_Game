@@ -5,6 +5,7 @@
 
 default Marcus_friendship = 0.2
 default Zara_friendship = 0.2
+default beat_marcus = False    # True if the player won the race. Remembered for later chapters.
 
 label ch4_5_sports:
 
@@ -99,33 +100,52 @@ label ch4_5_sports:
             "You stay right behind Marcus, step for step. His pace is tough, but you hang on."
             reed happy "Learning from the best! Smart!"
 
-    "On the last bend, it's just you and Marcus, side by side. Suddenly, his foot slips, and he goes down hard."
+    "On the last bend, it's just you and Marcus, side by side. The finish line is right there."
 
     hide reed
-    show marcus sad at full_body(0.75)
+    show marcus default at full_body(0.75)
     with dissolve
 
-    menu ch4_marcus_choice:
-        "The finish line is right there. What do you do?"
+    # Winning needs 5 Fitness. This class gives up to 4 points before the race ends,
+    # so only a player with a passion for sports (who starts with 3) can get there.
+    menu ch4_race_finish:
+        "How do you finish the race?"
 
-        "Stop and help him up":
+        "Pull ahead of Marcus and win" (fitness=5):
+            $ beat_marcus = True
+            "Your legs still have something left. One step ahead. Two steps. You cross the line first!"
+            marcus surprised "What just happened? That has {i}never{/i} happened!"
+
+        "Run as hard as you can":
+            "You push. He pushes harder. Marcus crosses the line one step ahead of you."
+            marcus happy "Still undefeated! But you made me work for it."
+
+    "Then his foot slips, and he goes down hard."
+
+    menu ch4_marcus_choice:
+        marcus sad "Ow. Ow, ow, ow. My knee."
+
+        "Help him up":
             $ Marcus_friendship += 0.2
             $ notify_event("Marcus won't forget that.", icon="images/ui/icons/relationship_positive.png")
-            marcus surprised "What are you doing? You were about to win!"
-            "You cross the line together, in last place. The whole class cheers anyway."
+            "You pull him to his feet, and he leans on your shoulder all the way to the bench."
             marcus happy "Okay. You're officially my rival. That's a compliment."
 
-        "Finish the race, then run back to him":
+        "\"Good race. Rematch tomorrow?\"":
             $ Marcus_friendship += 0.1
             $ notify_event("Marcus respects that.", icon="images/ui/icons/relationship_positive.png")
-            "You cross the line first, then turn straight around."
-            marcus happy "You won, and you came back. I can't even be mad. Rematch tomorrow."
+            marcus happy "You're on. Give my knee one night."
 
-        "Cheer about your win":
+        "Do a victory dance" if beat_marcus:
             $ Marcus_friendship -= 0.1
             $ notify_event("Marcus is not impressed.", icon="images/ui/icons/relationship_negative.png", sfx="audio/sfx/peppa-pig-fail.wav")
-            "You cross the line first and do a victory dance. Nobody joins in."
+            "You dance around the finish line. Nobody joins in."
             marcus angry "Enjoy it. I'm fine, by the way. Thanks for asking."
+
+        "\"That's what you get for winning.\"" if not beat_marcus:
+            $ Marcus_friendship -= 0.1
+            $ notify_event("Marcus is not impressed.", icon="images/ui/icons/relationship_negative.png", sfx="audio/sfx/peppa-pig-fail.wav")
+            marcus angry "Wow. I've met nicer sore losers."
 
     show reed happy at full_body(0.25) with dissolve
     reed happy "That's it for today! Drink some water! Be proud of yourselves! I KNOW I AM!"

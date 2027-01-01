@@ -27,6 +27,13 @@ label ch4_firstClass:
     "Psst. It's me again. Here's how classes work."
     "Every class trains a different {b}stat{/b}. Good answers and smart choices earn you points."
     "A wrong answer never takes points away, so don't be scared to guess."
+    "Some choices stay locked until a stat is high enough, so every point counts."
+
+    if passion_stat():
+        "Lucky for you, your passion gives you a head start. You already have {b}[get_stat(passion_stat())] [stat_name(passion_stat())]{/b}."
+    else:
+        "You haven't found your passion yet, so you're starting from zero. Nothing wrong with that."
+
     "How you treat your classmates matters too. They {i}will{/i} remember."
 
     if took_hint:
@@ -137,7 +144,7 @@ label ch4_end_of_day:
             $ favorite_class = "sports"
             sibling "So that's why you look like you've been through a washing machine."
 
-    if get_stat(best_stat()) > 0:
+    if any(player_stats.values()):
         "You think back on everything you did today. Your best stat is {b}[stat_name(best_stat())]{/b}!"
     else:
         "You think back on everything you did today. Your stats didn't move at all. That takes a special kind of talent."
