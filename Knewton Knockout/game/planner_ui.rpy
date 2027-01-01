@@ -121,6 +121,9 @@ init python:
             return ("Gaming", "images/ui/icons/gaming_icon.png")
         if store.likes_sports:
             return ("Sports", "images/ui/icons/sports_icon.png")
+        if store.likes_influencing:
+            return ("Influencer", "images/ui/icons/influencer_icon.png")
+        # Only for saves from before influencer was added
         return ("Undecided", None)
 
 

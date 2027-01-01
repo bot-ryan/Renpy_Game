@@ -28,11 +28,8 @@ label ch4_firstClass:
     "Every class trains a different {b}stat{/b}. Good answers and smart choices earn you points."
     "A wrong answer never takes points away, so don't be scared to guess."
     "Some choices stay locked until a stat is high enough, so every point counts."
+    "Lucky for you, your passion gives you a head start. You already have {b}[get_stat(passion_stat())] [stat_name(passion_stat())]{/b}."
 
-    if passion_stat():
-        "Lucky for you, your passion gives you a head start. You already have {b}[get_stat(passion_stat())] [stat_name(passion_stat())]{/b}."
-    else:
-        "You haven't found your passion yet, so you're starting from zero. Nothing wrong with that."
 
     "How you treat your classmates matters too. They {i}will{/i} remember."
 

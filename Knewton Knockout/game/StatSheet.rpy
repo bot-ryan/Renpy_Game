@@ -29,17 +29,18 @@ init python:
         "logic":      {"name": "Logic",      "icon": None},
         "knowledge":  {"name": "Knowledge",  "icon": "images/ui/icons/science_icon.png"},
         "creativity": {"name": "Creativity", "icon": "images/ui/icons/art_icon.png"},
-        "charisma":   {"name": "Charisma",   "icon": None},
+        "charisma":   {"name": "Charisma",   "icon": "images/ui/icons/influencer_icon.png"},
         "fitness":    {"name": "Fitness",    "icon": "images/ui/icons/sports_icon.png"},
     }
 
     # The stat each passion starts with, and how many points. The passions are in variables.rpy.
-    # Someone who hasn't found their passion ("I don't know") starts with 0 in everything.
+    # Saves from before influencer was added may have no passion. They start with 0 in everything.
     PASSION_BONUS = {
         "likes_science": ("knowledge", 3),
         "likes_art":     ("creativity", 3),
         "likes_games":   ("logic", 3),
         "likes_sports":  ("fitness", 3),
+        "likes_influencing": ("charisma", 3),
     }
 
     def stat_name(stat):

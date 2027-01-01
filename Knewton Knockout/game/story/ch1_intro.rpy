@@ -24,6 +24,8 @@ label ch1_intro:
         sibling "Also, were you up all night gaming again? I could hear you yelling at the final boss."
     elif likes_sports:
         sibling "Also, no more midnight push-ups, please. I could feel the floor shaking from my room."
+    elif likes_influencing:
+        sibling "Also, you left your ring light on all night. I woke up at 3 a.m. and thought it was sunrise."
     else:
         sibling "And don't look so worried. Nobody expects you to have your whole life planned out before breakfast."
 

@@ -66,6 +66,9 @@ label ch2_toKnewton:
     elif likes_art:
         "However, [player_name()] would often get distracted by the beautiful scenery around the playground, and would often forget that [p.he] was supposed to be playing football."
         "Fortunately, [p.his] friends found it hilarious."
+    elif likes_influencing:
+        "Since [player_name()] is a future influencer, [p.he] would often stop in the middle of a game to film it."
+        "[p.His] friends pretended to be annoyed, but they always wanted to know how many likes they got."
     else:
         "[player_name()] is neither good nor bad at sports."
         "So naturally, [p.he] would blend in with [p.his] friends, but [p.he] never stood out amongst them either."
@@ -80,6 +83,8 @@ label ch2_toKnewton:
         sibling "I bet you've already calculated how many steps are left. Don't tell me."
     elif likes_art:
         sibling "You're staring at the trees again, aren't you? Come on, you can draw them later!"
+    elif likes_influencing:
+        sibling "You've been filming this whole walk, haven't you? Please tell me you got my good side."
     else:
         sibling "Maybe you'll find your thing at Knewton. No rush, though."
 

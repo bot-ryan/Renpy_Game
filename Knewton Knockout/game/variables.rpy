@@ -14,6 +14,7 @@ default likes_art = False
 default likes_science = False
 default likes_games = False
 default likes_sports = False
+default likes_influencing = False
 
 
 

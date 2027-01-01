@@ -59,8 +59,10 @@ label start:
             "...I always wanted to share a stage with the best athletes in the world!"
             $ notify_event("Your character has a passion for sports!", icon="images/ui/icons/sports_icon.png")
 
-        "... (I don't know)":
-            "...I don't know what I want to do with my life. But maybe I will figure that out here... or later."
+        "famous influencer":
+            $ likes_influencing = True
+            "...millions of people would know my name!"
+            $ notify_event("Your character has a passion for being an influencer!", icon="images/ui/icons/influencer_icon.png")
 
 
     "Ah, I'm getting lost in my own world, again. I should probably focus on the task at hand."

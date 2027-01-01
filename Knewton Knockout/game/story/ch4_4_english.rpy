@@ -99,6 +99,9 @@ label ch4_4_english:
     harris default "[just_player_name()]. How kind of you to volunteer."
     "You did not volunteer."
 
+    if likes_influencing:
+        "Then again, a whole room full of people is about to watch you. You sit up a little straighter."
+
     menu ch4_english_poem:
         "How do you read the poem?"
 
