@@ -277,10 +277,4 @@ label ch3_go_to_class:
 
     "You head inside for your very first class at Knewton Academy."
 
-    # Chapter 4 isn't written yet. When it is, replace everything below with a jump to it.
-    scene black
-    with fade
-
-    centered "{size=60}{color=#ffffff}To be continued...{/color}{/size}"
-
-    return
+    jump ch4_firstClass
