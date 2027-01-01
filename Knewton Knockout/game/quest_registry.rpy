@@ -41,3 +41,27 @@ label init_quests:
         ))
 
     return
+
+
+# =========================================================
+# CHAPTER 4 QUEST
+# =========================================================
+# Called at the start of chapter 4, so it also works for saves made before this quest existed.
+label init_ch4_quests:
+    python:
+        quest_mgr.register(Quest(
+            id="main_first_day",
+            title="First Day of Class",
+            category="Main Quest",
+            desc="Get through all five classes on your first day at Knewton Academy.",
+            steps=[
+                "Go to Math class.",                   # Index 0
+                "Go to Science class.",                # Index 1
+                "Go to Art class.",                    # Index 2
+                "Go to English class.",                # Index 3
+                "Go to P.E. class."                    # Index 4
+            ],
+            reward_text="Your first stat points"
+        ))
+
+    return
